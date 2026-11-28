@@ -1,5 +1,7 @@
 # 開発開始・引き継ぎプロンプト
 
+> **状態（2026-11-28）**: TASK-001〜009は実装済み。再開時は初期実装プロンプトではなく、[docs/HANDOFF.md](docs/HANDOFF.md) と [docs/TASKS.md](docs/TASKS.md) の「引き継ぎ地点」に従い、次のP0（TASK-014 → 015）から進める。下記は初期状態向けの履歴。
+
 ## Cursor Agent / Claude Code — 最初の依頼（コピーして貼る）
 
 ```text

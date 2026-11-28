@@ -1,18 +1,18 @@
 # 実装タスク v0.3.0
 
-配布スターター時点では全タスク未着手。既存実装にマージする場合は実態を確認し、既存の進捗・証拠を維持する。実装後に状態、変更ファイル、AC/テスト結果、残課題を追記する。依存タスクの完了前は着手しない（計画・調査は可）。
+TASK-001〜009は実装・検証済み（2026-11-28時点。詳細は各「実行記録」と [HANDOFF](HANDOFF.md)）。実装後に状態、変更ファイル、AC/テスト結果、残課題を追記する。依存タスクの完了前は着手しない（計画・調査は可）。**作業ツリーは未コミット**（コミット・pushは所有者の指示後）。
 
 | ID | Phase | 内容 | 要件 | 依存 | 状態 |
 |---|---|---|---|---|---|
-| TASK-001 | 0 | React/FastAPI初期化・型・テスト基盤 | REQ-DR-001, REQ-SP-001 | — | TODO |
-| TASK-002 | 1 | SVG描画・座標・境界 | REQ-DR-001, REQ-DR-002 | 001 | TODO |
-| TASK-003 | 1 | Classic画面・状態機械・タイマー・mock | REQ-GM-001, REQ-GM-002, REQ-GM-003, REQ-GM-004, REQ-SP-001, REQ-UI-001, REQ-UI-002 | 002 | TODO |
-| TASK-004 | 2 | コマンド解析・編集・履歴 | REQ-CM-001, REQ-CM-002, REQ-CM-003, REQ-CM-004 | 003 | TODO |
-| TASK-005 | 2 | 採点と結果画面 | REQ-SC-001, REQ-SC-002, REQ-SC-003 | 004 | TODO |
-| TASK-006 | 2 | 初期ステージ再現テスト・Classic縦切り | REQ-ST-002, REQ-UI-001 | 005 | TODO |
-| TASK-007 | 3 | WebSocket契約・fake上流・サーバ制限 | REQ-SP-002, REQ-SP-003, REQ-SP-004, REQ-SP-005, REQ-SEC-001, REQ-SEC-002 | 006 | TODO |
-| TASK-008 | 3 | AudioWorklet・実APIアダプター | REQ-SP-002, REQ-SP-003, REQ-SP-004, REQ-SP-005 | 007 | TODO |
-| TASK-009 | 3 | 許可後の実API試験 | REQ-SP-005, REQ-SEC-003 | 008 | TODO |
+| TASK-001 | 0 | React/FastAPI初期化・型・テスト基盤 | REQ-DR-001, REQ-SP-001 | — | DONE |
+| TASK-002 | 1 | SVG描画・座標・境界 | REQ-DR-001, REQ-DR-002 | 001 | DONE |
+| TASK-003 | 1 | Classic画面・状態機械・タイマー・mock | REQ-GM-001, REQ-GM-002, REQ-GM-003, REQ-GM-004, REQ-SP-001, REQ-UI-001, REQ-UI-002 | 002 | DONE |
+| TASK-004 | 2 | コマンド解析・編集・履歴 | REQ-CM-001, REQ-CM-002, REQ-CM-003, REQ-CM-004 | 003 | DONE |
+| TASK-005 | 2 | 採点と結果画面 | REQ-SC-001, REQ-SC-002, REQ-SC-003 | 004 | DONE |
+| TASK-006 | 2 | 初期ステージ再現テスト・Classic縦切り | REQ-ST-002, REQ-UI-001 | 005 | DONE |
+| TASK-007 | 3 | WebSocket契約・fake上流・サーバ制限 | REQ-SP-002, REQ-SP-003, REQ-SP-004, REQ-SP-005, REQ-SEC-001, REQ-SEC-002 | 006 | DONE |
+| TASK-008 | 3 | AudioWorklet・実APIアダプター | REQ-SP-002, REQ-SP-003, REQ-SP-004, REQ-SP-005 | 007 | DONE |
+| TASK-009 | 3 | 許可後の実API試験 | REQ-SP-005, REQ-SEC-003 | 008 | DONE（実API疎通・基本プレイまで。残検証はTASK-009の記録とHANDOFF参照） |
 | TASK-010 | 4 (P1) | 残り3モード・観察時間設定 | REQ-GM-001, REQ-GM-002, REQ-GM-003, REQ-GM-004, REQ-UI-002 | 006 | TODO |
 | TASK-011 | 4 (P1) | 合計20ステージ・全再現テスト | REQ-ST-001, REQ-ST-002 | 014 | TODO |
 | TASK-012 | 5 | 障害・モバイル・セキュリティ・CI | REQ-GM-004, REQ-SEC-001, REQ-SEC-002, REQ-SEC-003, REQ-UI-001 | 009,014 | TODO |
@@ -31,10 +31,113 @@
 - P0の順序は番号順ではなく依存・優先度で判断する。デモ・記事草稿は早めに準備する。
 
 ## 引き継ぎ地点
-- 現在: 仕様・ルール・契約のみ。次: TASK-001。
-- Cursor単独またはClaudeの初回目標: TASK-001〜006（mockのClassic縦切り）。トークン上限に備え、各タスク終了時に記録する。
-- 別エージェントへの引き継ぎ: 最初にreview-specで実態を確認し、未完了の最小タスクから再開する。
+詳細は **[HANDOFF.md](HANDOFF.md)**（コードの地図・仕様と実装の差異・技術課題・所有者判断事項・再開手順）。
+
+- **現在（2026-11-28）**: TASK-001〜009完了。Classicが「テキスト入力（mock）」と「マイク音声（AmiVoice実API）」の両方で完結。所有者が実マイクで音声入力・図形描画・採点・結果表示の基本動作を確認済み。テスト: frontend 186 / backend 93 / E2E 8 passed、`validate_specs.py` PASS。
+- **次に着手**: P0 の **TASK-014（5問以上）→ TASK-015（チュートリアル・PNG共有）**。TASK-017（競合比較・記事・デモ）は並行可。その後 TASK-012 → 016 → 013。P1（010/011/019）は着手しない。締切 2026-12-16。
+- **別エージェントへの引き継ぎ**: 最初にreview-specで実態を確認し、HANDOFFの手順で再開する。**未コミットなのでコミット方針を所有者に確認**。実API追加試験・デプロイ・公開・応募・pushは明示許可が必要。
 - 途中終了時はIN_PROGRESSと残りの作業を記録。未実行テストはNOT_RUN。
+
+### 完了事項と未検証事項（区別）
+
+| 区分 | 内容 |
+|---|---|
+| **完了（自動テスト済み）** | 描画・座標・境界、パーサー（辞書外は拒否）、編集/Undo/全消去確認/上限、Hungarian採点、状態機械（期限・一度だけ終了・旧セッション無視・終了待ち5秒）、中継サーバ（契約・Origin・状態・フレーム/速度/総量・日次予算・同時接続・解放）、AudioWorklet変換（44.1/48kHz→16kHz、ブロック境界、s16le）、Classic画面とBlind表示、house-01の再現（100点） |
+| **完了（E2E・Chrome疑似マイク）** | 音声経路（マイク→Worklet→WebSocket→中継→fake AmiVoice→ゲーム→結果）、マイク拒否、時間切れ、中断、全消去確認 |
+| **完了（実API・合成音声）** | 認証（無効キーは`UPSTREAM_AUTH`）、nolog接続、`started`約0.15秒、partial/final（final約0.7秒後）、stop→ended 0.07秒、切断時の解放（約0.12秒で再接続可）、キー非露出（成果物・ログ） |
+| **完了（所有者の手動確認）** | 実マイクでの音声入力・図形描画・採点・結果表示の基本動作（件数・認識率は未記録） |
+| **未検証（NOT_RUN）** | 人の声での認識率・遅延の体感・雑音耐性／ACCEPTANCE「実APIで10種類の発話・時間切れ・明示終了」／iOS Safari・Android Chrome・他ブラウザ／HTTPS・Docker・Fly.io・本番Origin／請求ダッシュボードでの使用量・クーポン適用範囲の突合（所有者）／第三者プレイテスト／競合比較・記事・デモ／スクリーンリーダー・キーボードのみの操作の監査 |
+| **未実装（P0）** | ステージ5問以上（現在1問）、初回チュートリアル、結果PNG共有、結果のタイム表示、再試行導線、マイクtrack終了の検知、Docker/静的配信/CI、X-Forwarded-For対応 |
+
+## 実行記録
+
+### TASK-001 — DONE
+- 要件 / AC: REQ-DR-001（型・固定パレット。AC-DR-001-01の描画変換はTASK-002）、REQ-SP-001（`SpeechAdapter`/`SpeechEvent`型。AC-SP-001-01のmock実装はTASK-003）。
+- 変更ファイル: `frontend/`（package.json, lock, tsconfig, vite.config.ts, index.html, src/main.tsx, app/App.tsx, styles/global.css, domain/drawing/types.ts, features/speech/types.ts, tests/types.test.ts）、`backend/`（pyproject.toml, app/config.py, app/main.py, tests/test_health.py）、README.md。
+- 実行コマンドと結果（すべてネットワーク・実API不使用）:
+  - `cd frontend && npm run typecheck` → 成功 / `npm test` → 3 passed / `npm run build` → 成功
+  - `cd backend && python -m pytest` → 5 passed（httpx/starlette TestClientの非推奨警告1件）
+  - uvicorn(8000)+vite(5173)起動、`curl localhost:5173/api/health` → `{"status":"ok","speechProvider":"mock"}`（proxy疎通）
+  - `python3 scripts/validate_specs.py` → PASS
+- 依存追加の理由: react/react-dom/vite/@vitejs/plugin-react/typescript/vitest（ARCHITECTURE指定の基盤）、fastapi/uvicorn（中継サーバ）、pytest/httpx（テスト）。pydantic-settingsは不要と判断し不採用。
+- 未検証事項 / 次の作業: Playwright(e2e)・Dockerfile・CIは未導入（e2eはTASK-006以降、CI/DockerはTASK-012）。backendのlockfileは未作成（pyprojectで版固定）。`backend/.venv`はgitignore済み。TASK-002へ。
+
+### TASK-002 — DONE
+- 要件 / AC: REQ-DR-001（AC-DR-001-01）、REQ-DR-002（AC-DR-002-01は配置関数 `placeRelative` で検証。コマンド経由の検証はTASK-004のreducerテストで再確認）。
+- 変更ファイル: `frontend/src/domain/{result.ts, drawing/dictionary.ts, geometry.ts, dimensions.ts, placement.ts, svg.ts, validate.ts}`、`src/components/ShapeCanvas.tsx`、`src/styles/global.css`、`tests/drawing.test.ts`。
+- 実行コマンドと結果: `npm run typecheck` 成功 / `npm test` 19 passed。
+- 設計判断: 図形データは小数6桁に丸める（浮動小数点誤差対策）。絶対配置は中心クランプ、相対配置は収まらなければ `out_of_bounds`（暗黙にずらさない）。サイズが0.8を超える指定（例: とても大きい×横長）は `out_of_bounds`。線の「縦」は回転90、線幅は0.02固定。
+- 未検証事項: ブラウザでの目視（TASK-003で画面と合わせて確認）。
+
+### TASK-003 — DONE
+- 要件 / AC: AC-GM-001-01, AC-GM-002-01, AC-GM-003-01, AC-GM-004-01, AC-SP-003-01（状態機械側）, AC-UI-002-01, AC-UI-001-01（結果画面の骨格。内訳はTASK-005）。AC-SP-001-01（mockのfinalがパーサーを通る）はTASK-004で検証する。
+- 変更ファイル: `frontend/src/features/game/{types,reducer,config,deps,useGame}.ts`、`features/speech/mock.ts`、`domain/{artwork.ts,scoring/types.ts}`、`data/stages/{index.ts,house-01.json}`、`app/{App.tsx,useNow.ts,screens/*}`、`styles/global.css`、`tsconfig.json`(resolveJsonModule)、`vite.config.ts`(tsx対象)、`tests/{game-reducer,game-config,mock-adapter}.test.ts(x)`。
+- 実行コマンドと結果: `npm run typecheck` 成功 / `npm run build` 成功 / `npm test` 28 passed（※この時点で `tests/game-reducer.test.ts` が作成漏れだったことをTASK-004で発見し追加。reducerの検証はTASK-004の記録を参照）。
+- 設計: reducerは純粋関数 `createGameReducer(deps)`。パーサー(`interpret`)と採点(`score`)を `GameDeps` として注入し、TASK-003では暫定の `placeholderDeps`（TASK-004で `defaultDeps` に置換済み）。期限は `performance.now()` 基準、`TICK`/`FINAL` 双方で判定し FINALIZING へは一度だけ遷移。終了コマンド後のfinalは無視、期限後・ボタン後のfinalは受理。終了待ち5秒・準備10秒のタイムアウトは `useGame` が管理。
+- 未検証事項: ブラウザでの実画面確認・E2E（TASK-006で実施）。モード選択UIはP1未実装のためClassicのみ表示し他モードは非表示とした。全消去の確認(5秒)はTASK-004で状態機械へ追加。
+
+### TASK-004 — DONE
+- 要件 / AC: AC-CM-001-01, AC-CM-002-01, AC-CM-003-01, AC-CM-004-01, AC-DR-002-01（コマンド経由で再確認）, AC-SP-001-01（mock→`interpretUtterance`→パーサー経路）、TASK-003のreducer系AC（AC-GM-003-01/004-01, AC-SP-003-01）も同時に検証。
+- 変更ファイル: `frontend/src/domain/commands/{types,lexicon,parser,apply}.ts`、`features/game/{interpreter.ts,deps.ts,reducer.ts,types.ts,useGame.ts}`、`app/screens/PlayScreen.tsx`、`app/App.tsx`、`tests/{parser,apply,game-reducer,play-screen}.test.ts(x)`。
+- 実行コマンドと結果: `npm run typecheck` 成功 / `npm test` 122 passed（8ファイル）。
+- 設計: 辞書の最長一致トークナイザ。辞書にない語は推測せず `unknown_command`。否定・数量・複数命令（「と」、複数動詞）・位置/図形の重複は `unsupported`、必須項目欠落は `missing_field`。対象解決・境界は `applyCommand`（`no_target/ambiguous_target/no_reference/out_of_bounds/limit_exceeded/nothing_to_undo/nothing_to_clear`）。全消去は状態機械の `pendingClear`（5秒、はい/いいえ・画面ボタン、期限切れで解除）。操作数は成功した編集のみ計上しUndoは計上しない（100回超過後もUndo可）。
+- 仕様解釈・追加（要確認）: ①`rotation`の発話文法は未実装（Commandの`rotation?`は未使用。三角形は常に上向き）。②色変更で色が2つある場合は「前=対象の色、後=変更後」。③「縦/横」単独も縦長/横長として受理。④`はい/いいえ`以外の発話は確認中は拒否通知のみ。
+- 未検証事項: 実際の音声認識結果での解析成功率（TASK-009以降の実音声で検証）。画面でのブラウザ確認はTASK-006。
+
+### TASK-005 — DONE
+- 要件 / AC: AC-SC-001-01, AC-SC-002-01, AC-SC-003-01, AC-UI-001-01（内訳・ヒント含む）。SCORING.md 7.5の全ケース（100/80/83/85/0/0/配列順交換100）をテスト化。
+- 変更ファイル: `frontend/src/domain/scoring/{hungarian,pair,score}.ts`、`features/game/deps.ts`（`scoreArtwork`に接続）、`app/screens/ResultScreen.tsx`、`styles/global.css`、`tests/{scoring,result-screen}.test.ts(x)`。
+- 実行コマンドと結果: `npm run typecheck` 成功 / `npm test` 139 passed（10ファイル）。ランダム200ケースでHungarianが全順列の総当たり最大値と一致。
+- 設計: 同種ペアのみ対応（異種は全要素0・対応なし扱い）、`score=round(100*W/max(n,m))`。内訳は`配点×(要素の合計)/max(n,m)`で、その合計を丸め前の総合点(`rawScore`)とするため必ず一致。等価回転は`canonicalLook`で正規化（円:回転無視、矩形:90度は幅高さ入れ替え・180度同一、線:180度同一、三角形:角度一致）。Hungarianは決定的（同点時も同じ割当）。
+- 未検証事項: 配点・重みの納得感は仮説（SPEC 17）で、プレイテスト（TASK-016）で検証。描画順・重なりは採点対象外（仕様通り）。
+
+### TASK-006 — DONE
+- 要件 / AC: AC-ST-002-01（house-01）、AC-UI-001-01、AC-GM-001-01/002-01、AC-UI-002-01、REQ-GM-003（期限）をE2Eで確認。AC-ST-001-01（5問以上）はTASK-014で対応（現状はhouse-01の1問のみ）。
+- 変更ファイル: `frontend/tests/{stages.test.ts,fixtures/stages/house-01.commands.json}`、`frontend/src/app/screens/SettingsScreen.tsx`（提供中の難易度から初期選択）、`e2e/{package.json,package-lock.json,playwright.config.ts,tests/classic.spec.ts}`、README.md、.gitignore。
+- 実行コマンドと結果: `frontend: npm run typecheck` 成功 / `npm test` 143 passed（11ファイル）/ `npm run build` 成功。`backend: python -m pytest` 5 passed。`e2e: npx playwright test` 6 passed（ローカルのGoogle Chrome、mock、バックエンド不要）。`scripts/validate_specs.py` PASS。
+- 再現テスト: `import.meta.glob` で `tests/fixtures/stages/<stageId>.commands.json` を読み、全ステージに発話列fixtureを要求。発話列を実パーサー経由で適用し、全操作成功・正解と同じ描画順の外観・100点を検証。新ステージ追加時はfixture必須（無いとテスト失敗）。fixtureは `examples/house-01.commands.json` のコピー。
+- E2Eの内容: Play→設定→準備→開始→house-01の発話列→「完成」→100点・結果画面・再挑戦／空作品0点／理解不能発話の通知と全消去確認／75秒でCustom／中断／仮想時計での時間切れ自動採点。
+- 依存追加の理由: `@playwright/test`（ARCHITECTURE指定のE2E。ブラウザはダウンロードせずインストール済みChromeを使用）。
+- 未検証事項: モバイル・iOS Safari・Android実機、レスポンシブの目視、スクリーンリーダー実機、他ブラウザ。Easyのみの1ステージで、初回Classic/Normal/60秒の既定は Normal ステージ追加後に有効（TASK-014）。初回チュートリアル・結果PNG共有（TASK-015）、マイク解放の実機確認（実マイクはTASK-008）は未実装。
+
+### TASK-007 — DONE
+- 要件 / AC: AC-SP-002-01（サーバ側）, AC-SP-003-01（segmentIdの単調増加・空/棄却はfinalにしない）, AC-SP-004-01, AC-SP-005-01, AC-SEC-002-01, AC-SEC-003-01（起動失敗）, AC-SEC-001-01の一部（メッセージ・ログにキー/音声/全文を出さない）。
+- 変更ファイル: `backend/app/{config.py,main.py,api/speech.py,services/{amivoice,relay,limits}.py}`、`backend/tests/{fakes.py,test_limits.py,test_amivoice_protocol.py,test_relay_ws.py,test_config.py}`、`backend/pyproject.toml`（devに`jsonschema==4.26.0`）、`.env.example`（`MAX_GAMES_PER_HOUR`,`MAX_SESSIONS_PER_IP`）。
+- 実行コマンドと結果: `cd backend && python -m pytest` → 77 passed。`python -X dev -W error::RuntimeWarning -m pytest` も 77 passed（非スレッドセーフなfake操作を修正）。通常モードで連続4回成功。`scripts/validate_specs.py` PASS。すべてネットワーク・実API不使用。
+- 設計:
+  - `services/amivoice.py`: 上流のwire protocol（`s LSB16K -a-general resultUpdatedInterval=1000`、`p`+PCMのバイナリ、`e`、`U`/`A`、S/E/C/G/R無視、`A`のcode=="" かつ text非空のみfinal、棄却(o,c)は無視、致命コードはエラー）。`UpstreamTransport`プロトコル越しなので接続実装と分離。上流の生エラー文は保持せず自アプリのコードへ分類。
+  - `services/relay.py`: 契約(`speech.schema.json`)どおりの `/ws/speech`。pydanticの厳格モデルがJSON Schemaと同じ判定になることをテスト。Origin許可リスト（Originなしも拒否、上流へ接続しない）、状態遷移、start前の音声拒否、フレーム検証（偶数長・最大32,000B）、送信速度（実時間×1.25+2秒バースト）、総量（描画秒+2秒）、日次予算、同時接続(IP1/全体5)、ゲーム回数(10/時/IP)、準備30秒・開始10秒・終了待ち5秒の時間制限（`asyncio.timeout`で一括）、終了・例外・切断時に上流/タスク/スロットを必ず解放。停止後に届いた音声は破棄。
+  - `config.py`: `SPEECH_PROVIDER=amivoice`でキー未設定、またはURLが `wss://…/nolog/` でない場合は起動失敗。キーは `repr` に出ない。
+- 未実装（意図的）: 実際の上流WebSocket接続（TASK-008）。amivoiceモードで`connector`未指定の場合は `UPSTREAM_UNAVAILABLE` を返す（無言で成功しない）。`SPEECH_PROVIDER=mock`ではサーバ中継は `PROVIDER_DISABLED`（mockはブラウザ内）。
+- 未検証事項（実API・TASK-008/009で確認）: ①`Authorization: Bearer`ヘッダでの認証が実際に通るか（公式ドキュメント上の方式。通らなければ`s`の`authorization=`へ切替）。②nologエンドポイントの契約条件・利用料金。③上流の`e`応答後の挙動・実遅延。④プロキシ背後のクライアントIP（Fly.io等でX-Forwarded-Forを信頼する設定はデプロイ時に追加）。⑤上限カウンターは単一プロセス前提で再起動でリセット。
+- 公式仕様の参照: 2026-11-28 に docs.amivoice.com の WebSocketインタフェース/コマンドと応答/音声フォーマット/ログ保存/制限事項を確認（取得内容は調査エージェント経由。実装前に原文との再照合を推奨）。
+
+### TASK-008 — DONE（実API疎通はTASK-009で確認済み）
+- 要件 / AC: AC-SP-001-01/002-01/003-01/004-01/005-01（クライアント・サーバ両側、fake上流）、AC-SEC-001-01（キーが成果物・ログ・メッセージに出ない）の一部。
+- 公式仕様の確認（2026-11-28、docs.amivoice.com を調査エージェント経由で取得。原文との再照合を推奨）: 認証は `Authorization: Bearer <APIキー>` ヘッダ（この場合 `s` に `authorization=` を書かない。優先順位は s内 > Bearer > Sec-WebSocket-Protocol）。音声は `p`+PCM のバイナリ、終了は `e`。`LSB16K`は16kHz/16bit/LE/ヘッダなし。nologは `wss://acp-api.amivoice.com/v1/nolog/`（末尾`/`必須、無いとログ保存あり）。
+- 変更ファイル（バックエンド）: `backend/app/services/upstream_ws.py`（`websockets`による実接続。401/403→`UPSTREAM_AUTH`、接続不可→`UPSTREAM_UNAVAILABLE`、websocketsのログをWARNING固定でヘッダ非出力）、`app/main.py`（既定コネクタを実接続に）、`app/services/relay.py`（未実装コネクタを削除）、`app/config.py`（準備アイドル120秒）、`pyproject.toml`（`websockets==17.4`固定）、`tests/{test_upstream_ws.py,e2e_server.py}`。
+- 変更ファイル（フロント）: `public/worklets/pcm-capture.js`（AudioWorklet。実`sampleRate`→16kHz、区間平均リサンプラ（位相・余剰をブロック間保持）、s16le、100ms=3,200Bチャンク、flush）、`src/features/speech/{microphone,amivoice,factory,useSpeechProvider}.ts`、`features/game/{useGame,reducer,types}.ts`（入力方式`inputMode`、エラー分類）、`app/screens/{Settings,Ready,Play}Screen.tsx`、`app/App.tsx`、`tests/{pcm-capture,amivoice-adapter}.test.ts`、`tsconfig.json`・`package.json`（`@types/node`: テストのfs/vm用の型定義のみ）。E2E: `e2e/{playwright.config.ts,tests/voice.spec.ts}`。
+- 実行コマンドと結果（実API・インターネット不使用）: `frontend: npm run typecheck` 成功 / `npm test` 182 passed（13ファイル）/ `npm run build` 成功 / dist内に`Bearer`・`AMIVOICE_API_KEY`・上流URL・`authorization`の文字列なし。`backend: python -m pytest` 83 passed（`-X dev -W error::RuntimeWarning`でも83 passed）。`e2e: npx playwright test` 8 passed（Chrome疑似マイク→AudioWorklet→WebSocket→中継→localhostのfake AmiVoice→ゲーム→結果。mock系6件を含む）。`validate_specs.py` PASS。
+- 動作: 音声モードは `/api/health` が `amivoice` のときだけ選択可。外部送信への同意（チェック）が必須。準備時にマイク許可とWS接続、`started`後だけPCM送信、停止時は端数をflushして即マイク解放、残りのfinalとendedはサーバ接続で受信。partialは表示のみ、finalのみ適用（segmentId重複・旧セッションは無視）。Mock（テキスト入力）は引き続き利用可能で、既定はテキスト。
+- 未検証事項（記録時点。実API関連はTASK-009で確認済み）: ①実AmiVoiceでの接続・認証・認識結果 → **TASK-009で確認済み**（Bearerヘッダ認証が通ることを実API・合成音声で確認）。②実マイク（疑似デバイスのみ検証）・実際の44.1/48kHzデバイスでの音質。③iOS Safari/Android Chromeでの AudioWorklet・マイク・WebSocket。④Ready画面でマイクを開いたまま待つため、マイク使用中表示が出る点のUX評価。⑤Chrome初回起動直後のE2E失敗が1度あった（再実行5回は成功。疑似マイク初期化の遅延と推定、待ち時間を15秒に延長）。⑥HTTPS・Fly.io上のWebSocket（TASK-012）。
+- 料金・契約の確認事項（公式確認、TASK-009前にユーザーが確認）: nolog（ログ保存なし）は**割高**（汎用・WebSocket: ログ保存なし 0.04125円/秒=148.5円/時、ログ保存あり 0.0275円/秒、いずれも税込）。無料枠は毎月60分（エンジンごと）。課金は発話区間のみ・1秒単位。
+
+### TASK-009 — DONE（実API疎通・基本プレイまで。範囲外の残検証はACCEPTANCE/HANDOFFで追跡）
+- 要件 / AC: AC-SP-001〜005（実API）、AC-SEC-001-01（キー非露出）、AC-SEC-003-01。ユーザー許可（2026-11-28、必要最小限の実API呼び出し）の範囲内で実施。
+- 実施内容（`backend/tools/real_api_smoke.py`: ローカル中継サーバ(8010/8011番)へWebSocket接続。実APIには中継サーバが `wss://acp-api.amivoice.com/v1/nolog/` へ接続。入力は人の声ではなく macOS `say` の日本語合成音声をWAV→16kHz/mono/s16leにしたもの。実時間ペースで送信）:
+  1. **無効キー**: 認証失敗 → `UPSTREAM_AUTH`（0.11秒）。サーバログにキーなし。課金なし。
+  2. **実キー・2発話**（「中央に赤い丸を描いて」「右上に小さな黄色い三角形」、送信7.8秒）: `ready` 0.04s → `started` 0.15s（上流接続+`s`応答）→ partial 5件 → final 2件 → `ended`。話し始めから最初のpartialまで約1.6秒、発話終了から`final`まで約0.7秒、`stop`→`ended` 0.07秒。partialの本文は末尾に`...`が付く（公式仕様どおり。表示専用）。finalは末尾に句読点が付くことがある（「…描いて、」）がパーサーが正規化して処理できる。
+  3. **認識傾向**: Eddy「中央に赤い丸を描いて」→正しく認識。Kyoko「真ん中に赤い丸を描いて」→正しく認識。**Kyoko「中央に赤い丸を描いて」→「ジュノーに…」「順応に赤い丸を描いて、」と誤認識**（同じ発話を単語登録の有無にかかわらず再現。合成音声Kyokoの発音に依存と推定）。誤認識はパーサーが推測せず「認識できませんでした」で拒否する（テスト化済み）。
+  4. **単語登録(`profileWords="中央 ちゅうおう|…"`)**: 構文は実APIに受理されたが、効果は確認できず（Eddyは登録なしでも正しく認識）。**既定は無効**とし、`AMIVOICE_PROFILE_WORDS` で任意に有効化できる（入力は引用符・制御文字を拒否して検証）。実人の声で「中央」が誤認識される場合の対策候補。
+  5. **切断処理**: 音声送信中に突然切断 → サーバは `session ended state=STARTED close_code=1000 audio_seconds=1.5` を記録し、上流接続を解放。直後の再接続は約0.12秒で成功（IPあたり1接続の枠も解放）。
+- 実API使用量（概算）: 送信音声の合計は約25秒（うち発話区間は約13秒と推定。無音は課金対象外）。nolog 0.04125円/秒 → 約0.5円。無料枠（毎月3,600秒）の範囲内の見込み（請求画面で要確認）。
+- 変更: `backend/tools/real_api_smoke.py`（`--i-understand-this-calls-the-real-api`必須）、`app/services/amivoice.py`（`profileWords`・検証）、`app/config.py`（`AMIVOICE_PROFILE_WORDS`）、`app/main.py`（`blind_canvas.*` ログをINFO出力）、`app/services/relay.py`（セッション開始/終了ログ: 状態・終了コード・音声秒数・final数のみ。終了ログを解放処理より先に出す）、`.env.example`、`frontend/tests/{real-api-transcripts.test.ts,fixtures/real-api-transcripts.json}`（実APIのfinal本文をパーサーへ通すテスト）、`e2e/`（E2Eを専用ポート 5174/8100 に分離し、開発サーバと共存。Viteは`BACKEND_ORIGIN`でプロキシ先変更可、E2Eは`--bypass-lock`）。
+- 実行コマンドと結果: `frontend: npm run typecheck` 成功 / `npm test` 186 passed（14ファイル）/ `npm run build` 成功（dist内に秘密情報の文字列なし）。`backend: python -m pytest` 93 passed（`-X dev -W error::RuntimeWarning`でも93 passed）。`e2e: npx playwright test` 8 passed（3回連続）。`validate_specs.py` PASS。リポジトリ内（.env除く）にAPIキーの実値がないことを確認。
+- 契約・料金（公式 acp.amivoice.com/amivoice_api/price/ ほか。2026-11-28確認）: 汎用エンジンのWebSocketは**ログ保存なし 0.04125円/秒（148.5円/時）、ログ保存あり 0.0275円/秒**（税込）。毎月60分（3,600秒）無料（エンジンごと）。課金は発話区間のみ・1秒単位。月の合計が税抜50円未満なら請求なし。nolog利用に追加の契約条件は公式ページで確認できず（実キーで接続できた）。ログ保存ありを選ぶと割安だが、音声・結果が提供側に保存され製品改善に使われうる（SPEC/SECURITYはnolog固定のため変更しない）。
+- **所有者の実マイク確認（2026-11-28）**: 「実マイクによる音声入力、図形描画、採点、結果表示の基本動作を確認」。確認件数・認識率・遅延の体感・失敗発話は未記録。
+- **TASK-009の範囲外として残る検証**（ACCEPTANCE 13.2: 「実APIで少なくとも10種類の発話例、時間切れ、明示終了」は未完了）→ TASK-017のデモ収録時に所有者の実プレイで実施し、結果をEVIDENCEへ記録する。
+- クーポン: ユーザーより「クーポン適用済みでAmiVoiceは無料のはず」との申告あり（2026-11-28）。ダッシュボード（要ログイン）は未確認。対象エンジン・接続方式（WebSocket/nolog）・金額/秒数の上限・有効期限、および実使用量の突合をユーザーが確認する。アプリ側の上限（日次1800秒・10ゲーム/時/IP・同時接続）は無料でも維持する。
+- 未検証・未確認事項: ①実マイク（人の声）でのClassic通しプレイ → **基本動作は所有者が確認済み**。残り: 人の声で「中央」等が正しく認識される割合・遅延体感・BGM/雑音の影響。②iOS Safari / Android Chrome。③HTTPS・Fly.io上のWebSocket、本番Origin、プロキシ背後のクライアントIP（X-Forwarded-For）。④日次上限（1800秒）・ゲーム回数（10/時）の実運用での妥当性。⑤`profileWords` の効果（効果が確認できるまで無効）。⑥公式の請求ダッシュボードでの実使用量の突合。⑦1ゲーム中の上流の最大セッション/無音タイムアウトの実挙動（公式: 無音600秒、データ無し60秒で切断）。⑧合成音声で「中央」が誤認識された件が人の声でも起きるか。起きる場合はチュートリアルの例文を「真ん中に」にする、または位置省略（既定は中央）を案内する案を要検討（仕様変更に当たるため承認が必要）。
 
 ## 実行記録テンプレート
 - Task / Status: TODO | IN_PROGRESS | BLOCKED | DONE
