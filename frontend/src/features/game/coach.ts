@@ -4,6 +4,7 @@
  */
 export function coachRejectedCommand(utterance: string, message: string): string {
   const text = utterance.trim();
+  const compact = text.replace(/[\s、。．,.!?！？「」『』・…~〜]/g, '');
 
   if (/肌色|肉色/.test(text)) {
     return '肌色は辞書にありません。「ベージュ」と言ってください（例: 真ん中にベージュの四角を描いて）';
@@ -14,7 +15,7 @@ export function coachRejectedCommand(utterance: string, message: string): string
     message.includes('色は1つだけ') ||
     message.includes('複数の指示')
   ) {
-    return '1回の発話に図形は1つだけ。「赤い三角の右に黄色い丸」ではなく、先に置いてから「その右に黄色い丸」';
+    return '1回の発話に図形は1つだけ。句点で区切らず、「左に黒い縦の線」のように1つで言い切ってください';
   }
 
   if (/[の](上|下|左|右)に/.test(text) && !/その(上|下|左|右)/.test(text)) {
@@ -24,11 +25,9 @@ export function coachRejectedCommand(utterance: string, message: string): string
   if (
     message.includes('色を指定') ||
     message.includes('図形の種類を指定') ||
-    /^(真ん中に|中央に|上に|下に|左に|右に|その上に|その下に|その左に|その右に)$/.test(
-      text.replace(/[\s、。]/g, ''),
-    )
+    /^(真ん中に|中央に|上に|下に|左に|右に|その上に|その下に|その左に|その右に)$/.test(compact)
   ) {
-    return '色と図形を同じ発話に含めてください（例: 中央に赤い丸を描いて）';
+    return '位置・色・図形を同じ発話に含めてください（例: 真ん中に黄色い丸／中央に赤い丸を描いて）';
   }
 
   if (message.includes('「その上に〜」のように位置を指定')) {
@@ -36,8 +35,11 @@ export function coachRejectedCommand(utterance: string, message: string): string
   }
 
   if (message.includes('認識できません')) {
-    return '辞書にない語は拒否されます。例: 「中央に赤い丸を描いて」「その上に青い三角形」「完成」';
+    if (/棒/.test(text)) {
+      return '「棒」は「線」と言ってください（例: 左に黒い縦の線）';
+    }
+    return '言い切れない語や2文つなぎは拒否されます。例: 「真ん中に黄色い丸」「左に黒い縦の線」「右上に水色の丸」';
   }
 
-  return '例: 「中央に赤い丸を描いて」「その上に青い三角形」「最後の図形を少し左に移動」「完成」';
+  return '例: 「真ん中に黄色い丸」「その上に赤い三角形」「左に黒い縦の線」「完成」';
 }

@@ -161,8 +161,17 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 ### プレイ中の発話ログ改善（2026-11-28、TASK-015前の体験改善）
 - 目的: 音声/テキストの確定発話が反映・拒否されたかをログに残し、拒否理由と正しい言い方のヒントを示して学習できるようにする（作品は非表示のまま。AC-UI-002-01維持）。
 - 変更: `features/game/{types,reducer,coach}.ts`、`PlayScreen.tsx`、`global.css`、`tests/{coach,game-reducer,play-screen}.test.*`
-- 検証: `frontend` typecheck + Vitest 204 passed。
-- 次: TASK-015。本変更は未コミット（TASK-014と合わせてコミット可）。
+- 検証: `frontend` typecheck + Vitest 204 passed（当時）。main へマージ・push 済み。
+
+### 説明口調の受理（2026-11-29、実プレイの拒否ログに対応）
+- 目的: 「〜があります／です」「四角い」「棒」など AmiVoice の自然な言い回しで拒否されすぎる問題を緩和（Fun）。複数命令の推測はしない。
+- 変更: `domain/commands/lexicon.ts`、`features/game/coach.ts`、`PlayScreen.tsx`、`docs/specs/COMMANDS.md`、parser/coach テスト
+- 検証: `frontend` typecheck + Vitest 210 passed。未コミット。
+- 次: TASK-015。所有者確認後にコミット／push。
+
+### `/release` コマンド（2026-11-29）
+- 追加: `.cursor/commands/release.md`、`scripts/release.sh`（他リポと同型。チェック→任意 commit/push。`--deploy` は TASK-012 まで BLOCKED）
+- 検証: `./scripts/release.sh` → frontend 210 / backend 93 / validate_specs PASS / secret scan OK。未コミット（説明口調対応とまとめて ship 可）。
 
 ### TASK-014 — DONE
 - 要件 / AC: REQ-ST-001（AC-ST-001-01。AC-ST-001-02の20問はP1のTASK-011）、REQ-ST-002（AC-ST-002-01を全公開ステージに適用）。

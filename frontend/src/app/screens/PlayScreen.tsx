@@ -116,9 +116,9 @@ export function PlayScreen({ state, onSubmitText, onConfirmClear, onFinish, onAb
       <aside className="command-coach" aria-label="言い方のコツ">
         <h3>言い方のコツ</h3>
         <ul>
-          <li>1回の発話に「位置＋色＋図形」をまとめる（途中で切らない）</li>
+          <li>1回で「位置＋色＋図形」を言い切る（例: 真ん中に黄色い丸／左に黒い縦の線）</li>
+          <li>「あります」「です」付きでも可。途中で切ったり2文つなぎは拒否</li>
           <li>相対位置は「その上／下／左／右に〜」だけ（「三角の右に」は不可）</li>
-          <li>拒否された発話は下のログに残るが、作品には反映されない</li>
         </ul>
       </aside>
 

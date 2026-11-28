@@ -113,6 +113,8 @@ docs/       仕様・タスク・引き継ぎ
 
 開発エージェント用: Claude Code は `CLAUDE.md`（`AGENTS.md` をimport）、Cursor は `AGENTS.md` と `.cursor/rules` を使用。Skillsは `.claude/skills/` に一元化。User Rulesは任意で `docs/CURSOR_USER_RULES.md` を手動設定。
 
+リリース前チェック: チャットで `/release`、または `./scripts/release.sh`（`--ship` で main へ自動コミット＋push。デプロイは TASK-012 未整備）。
+
 ## 公式資料
 
 - https://docs.amivoice.com/llms.txt

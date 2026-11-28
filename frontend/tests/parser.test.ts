@@ -33,8 +33,25 @@ describe('REQ-CM-001 追加', () => {
     ['中央にとても大きいオレンジ色の長方形', add({ type: 'rectangle', color: 'orange', size: 'xl' })],
     ['真ん中に紫の円', add({ color: 'purple' })],
     ['下部に灰色の直線', add({ type: 'line', color: 'gray', placement: { kind: 'absolute', position: 'bottom' } })],
+    // AmiVoiceの説明口調（あります／です）と同義語（四角い・棒）
+    ['黄色の丸が真ん中にあります。', add({ color: 'yellow' })],
+    ['右上に水色の丸です。', add({ color: 'skyblue', placement: { kind: 'absolute', position: 'top-right' } })],
+    ['左に黒い棒があります', add({ type: 'line', color: 'black', placement: { kind: 'absolute', position: 'left' } })],
+    ['左に黒い縦の棒', add({ type: 'line', color: 'black', placement: { kind: 'absolute', position: 'left' }, aspect: 'tall' })],
   ])('%s', (text, expected) => {
     expect(parsed(text).command).toEqual(expected);
+  });
+
+  it('色なしの「四角い」は未知語ではなく色不足', () => {
+    const r = parseCommand('四角い。');
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.code).toBe('missing_field');
+  });
+
+  it('2文つなぎの棒は図形が2つとみなして拒否', () => {
+    const r = parseCommand('左に黒い棒があります。縦の棒です。');
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.code).toBe('unsupported');
   });
 
   it('全角数字・全角記号を正規化する（NFKC）', () => {
