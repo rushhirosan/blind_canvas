@@ -1,0 +1,7 @@
+---
+description: Python test guidance
+globs: "**/test_*.py"
+alwaysApply: false
+---
+
+`docs/ACCEPTANCE.md` と該当ACを参照。fake上流を使い、秘密情報をfixtureに含めない。失敗・境界・解放の回帰テストを追加する。

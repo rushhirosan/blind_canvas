@@ -1,0 +1,19 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+CLAUDE.local.md
+.claude/settings.local.json
+# Dependencies and artifacts
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+.coverage
+coverage/
+playwright-report/
+test-results/
+.DS_Store

@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Blind Canvas Stage",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "difficulty",
+    "shapes"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "difficulty": {
+      "enum": [
+        "easy",
+        "normal",
+        "hard",
+        "expert"
+      ]
+    },
+    "shapes": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "color",
+          "x",
+          "y",
+          "w",
+          "h",
+          "rotation"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "circle",
+              "rectangle",
+              "triangle",
+              "line"
+            ]
+          },
+          "color": {
+            "enum": [
+              "red",
+              "blue",
+              "yellow",
+              "green",
+              "orange",
+              "purple",
+              "pink",
+              "brown",
+              "black",
+              "white",
+              "gray",
+              "beige",
+              "skyblue"
+            ]
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "w": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.8
+          },
+          "h": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 0.8
+          },
+          "rotation": {
+            "enum": [
+              0,
+              90,
+              180,
+              270
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "line"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "h": {
+                  "maximum": 0.04
+                },
+                "rotation": {
+                  "enum": [
+                    0,
+                    90
+                  ]
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "h": {
+                  "minimum": 0.05
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "difficulty": {
+            "const": "easy"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "shapes": {
+            "minItems": 3,
+            "maxItems": 5
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "difficulty": {
+            "const": "normal"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "shapes": {
+            "minItems": 5,
+            "maxItems": 8
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "difficulty": {
+            "const": "hard"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "shapes": {
+            "minItems": 8,
+            "maxItems": 12
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "difficulty": {
+            "const": "expert"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "shapes": {
+            "minItems": 12,
+            "maxItems": 15
+          }
+        }
+      }
+    }
+  ]
+}

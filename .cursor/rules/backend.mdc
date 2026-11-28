@@ -1,0 +1,11 @@
+---
+description: backend development guidance
+globs: "backend/**/*.py"
+alwaysApply: false
+---
+
+# backend
+
+- `docs/specs/SPEECH.md` と `docs/specs/SECURITY.md` を参照。
+- 契約検証・Origin・予算制限・接続のfinally解放を確認する。
+- 実APIは許可後のみ。fake上流で検証する。

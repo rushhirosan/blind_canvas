@@ -1,0 +1,11 @@
+---
+description: frontend development guidance
+globs: "frontend/**/*.{ts,tsx,js,css,json}"
+alwaysApply: false
+---
+
+# frontend
+
+- `docs/ARCHITECTURE.md` の共通技術規約と該当機能仕様を参照。
+- UIから音声・採点・reducerを分離する。描画は正規化SVG。ブラウザには秘密情報を渡さない。
+- Blind表示、状態遷移、マイク解放の回帰を確認する。

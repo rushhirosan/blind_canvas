@@ -1,0 +1,11 @@
+---
+description: testing development guidance
+globs: "**/*{test,spec}*.{ts,tsx,py}"
+alwaysApply: false
+---
+
+# testing
+
+- AC-IDをテスト名またはコメントに付す。
+- 成功・失敗・境界を検証し、既存テストを弱体化しない。
+- 外部サービスを使わないテストを標準にする。未実行はNOT_RUN。
