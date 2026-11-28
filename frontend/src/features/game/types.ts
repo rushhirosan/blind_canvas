@@ -1,0 +1,86 @@
+import type { Artwork } from '../../domain/artwork';
+import type { GameConfig, Stage } from '../../domain/drawing/types';
+import type { ScoreResult } from '../../domain/scoring/types';
+import type { InputMode } from '../speech/factory';
+
+/** docs/specs/GAME.md 11。Memory系のOBSERVINGはP1のため未実装。 */
+export type GamePhase =
+  | 'IDLE'
+  | 'CONFIG'
+  | 'PREPARING'
+  | 'READY'
+  | 'STARTING'
+  | 'PLAYING'
+  | 'FINALIZING'
+  | 'RESULT'
+  | 'ERROR';
+
+export type { InputMode };
+
+export type ErrorKind = 'mic_denied' | 'mic_unsupported' | 'connection' | 'api' | 'unknown';
+
+export type GameError = { kind: ErrorKind; message: string };
+
+export type Notice = { kind: 'success' | 'error' | 'info'; text: string };
+
+export type FinalizeReason = 'command' | 'button' | 'deadline';
+
+export type GameResult = {
+  score: ScoreResult;
+  /** 終了待ちのタイムアウト等で通信が不完全だった場合 true（通常スコアとして保存・共有しない） */
+  incomplete: boolean;
+  reason: FinalizeReason | 'timeout';
+};
+
+export type GameState = {
+  phase: GamePhase;
+  /** ゲームごとに増える。古いセッションのイベントを無視するために使う（REQ-GM-004）。 */
+  sessionId: number;
+  config: GameConfig | null;
+  stage: Stage | null;
+  /** text: 開発・練習用のテキスト入力(mock) / voice: マイク + AmiVoice */
+  inputMode: InputMode;
+  artwork: Artwork;
+  /** performance.now() 基準の描画期限(ms) */
+  deadline: number | null;
+  partialText: string;
+  transcripts: string[];
+  notice: Notice | null;
+  appliedSegmentIds: number[];
+  /** 全消去の確認待ち。期限はperformance.now()基準。ゲームタイマーは止めない。 */
+  pendingClear: { until: number } | null;
+  finalizeReason: FinalizeReason | null;
+  result: GameResult | null;
+  error: GameError | null;
+};
+
+/** 1つの確定発話の解釈結果。reducerが状態へ反映する。 */
+export type Interpretation =
+  | { kind: 'applied'; artwork: Artwork; message: string }
+  | { kind: 'finish' }
+  /** 全消去は確認を経てから実行する（状態機械がpendingClearを管理） */
+  | { kind: 'confirm_clear' }
+  | { kind: 'rejected'; message: string };
+
+export interface GameDeps {
+  interpret(artwork: Artwork, text: string): Interpretation;
+  /** 確認後の全消去を実行する。 */
+  clear(artwork: Artwork): Interpretation;
+  score(stage: Stage, artwork: Artwork): ScoreResult;
+}
+
+export type GameAction =
+  | { type: 'OPEN_CONFIG' }
+  | { type: 'BEGIN'; sessionId: number; config: GameConfig; stage: Stage; inputMode?: InputMode }
+  | { type: 'READY'; sessionId: number }
+  | { type: 'START'; sessionId: number }
+  | { type: 'STARTED'; sessionId: number; now: number }
+  | { type: 'PARTIAL'; sessionId: number; text: string }
+  | { type: 'FINAL'; sessionId: number; segmentId: number; text: string; now: number }
+  | { type: 'TICK'; now: number }
+  | { type: 'CONFIRM_CLEAR'; sessionId: number; answer: boolean; now: number }
+  | { type: 'REQUEST_FINISH'; sessionId: number }
+  | { type: 'ENDED'; sessionId: number }
+  | { type: 'FINALIZE_TIMEOUT'; sessionId: number }
+  | { type: 'FAIL'; sessionId: number; error: GameError }
+  | { type: 'ABORT' };

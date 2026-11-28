@@ -1,0 +1,117 @@
+import type { Aspect, Direction, PositionName, SizePreset } from '../drawing/dictionary';
+import type { Color, ShapeType } from '../drawing/types';
+import { SCALE_DOWN, SCALE_SMALL_DOWN, SCALE_SMALL_UP, SCALE_UP } from '../drawing/dictionary';
+
+export type Token =
+  | { kind: 'center' }
+  | { kind: 'corner'; position: PositionName }
+  | { kind: 'dir'; dir: Direction }
+  | { kind: 'shape'; type: ShapeType | 'any'; square?: boolean }
+  | { kind: 'color'; color: Color }
+  | { kind: 'size'; size: SizePreset }
+  | { kind: 'aspect'; aspect: Aspect }
+  | { kind: 'last' }
+  | { kind: 'little' }
+  | { kind: 'resize'; factor: number }
+  | { kind: 'op'; op: 'add' | 'move' | 'delete' | 'recolor' }
+  | { kind: 'all' }
+  | { kind: 'he' }
+  | { kind: 'and' }
+  | { kind: 'ignore' };
+
+const entries: [string, Token][] = [];
+const add = (surfaces: string[], token: Token) => {
+  for (const s of surfaces) entries.push([s, token]);
+};
+
+add(['中央', '真ん中', '中心'], { kind: 'center' });
+add(['左上'], { kind: 'corner', position: 'top-left' });
+add(['右上'], { kind: 'corner', position: 'top-right' });
+add(['左下'], { kind: 'corner', position: 'bottom-left' });
+add(['右下'], { kind: 'corner', position: 'bottom-right' });
+add(['左'], { kind: 'dir', dir: 'left' });
+add(['右'], { kind: 'dir', dir: 'right' });
+add(['上', '上部'], { kind: 'dir', dir: 'up' });
+add(['下', '下部'], { kind: 'dir', dir: 'down' });
+
+add(['丸', '円', 'まる'], { kind: 'shape', type: 'circle' });
+add(['四角形', '四角', '長方形'], { kind: 'shape', type: 'rectangle' });
+add(['正方形'], { kind: 'shape', type: 'rectangle', square: true });
+add(['三角形', '三角'], { kind: 'shape', type: 'triangle' });
+add(['直線', '線'], { kind: 'shape', type: 'line' });
+add(['図形'], { kind: 'shape', type: 'any' });
+
+const colors: [Color, string[]][] = [
+  ['red', ['赤色', '赤い', '赤']],
+  ['blue', ['青色', '青い', '青']],
+  ['yellow', ['黄色い', '黄色', '黄']],
+  ['green', ['緑色', '緑']],
+  ['orange', ['オレンジ色', 'オレンジ', '橙色', '橙']],
+  ['purple', ['紫色', '紫']],
+  ['pink', ['ピンク色', 'ピンク', '桃色']],
+  ['brown', ['茶色い', '茶色', '茶']],
+  ['black', ['黒色', '黒い', '黒']],
+  ['white', ['白色', '白い', '白']],
+  ['gray', ['灰色', 'グレー']],
+  ['beige', ['ベージュ色', 'ベージュ']],
+  ['skyblue', ['水色', '空色']],
+];
+for (const [color, surfaces] of colors) add(surfaces, { kind: 'color', color });
+
+add(['とても小さい', 'とても小さな'], { kind: 'size', size: 'xs' });
+add(['小さい', '小さな'], { kind: 'size', size: 's' });
+add(['普通', '標準'], { kind: 'size', size: 'm' });
+add(['大きい', '大きな'], { kind: 'size', size: 'l' });
+add(['とても大きい', 'とても大きな'], { kind: 'size', size: 'xl' });
+
+add(['横長', '横'], { kind: 'aspect', aspect: 'wide' });
+add(['縦長', '縦'], { kind: 'aspect', aspect: 'tall' });
+
+add(['最後の', '最後', '直前の', 'さっきの', 'その'], { kind: 'last' });
+add(['少し', 'ちょっと'], { kind: 'little' });
+add(['少し大きく', 'ちょっと大きく'], { kind: 'resize', factor: SCALE_SMALL_UP });
+add(['少し小さく', 'ちょっと小さく'], { kind: 'resize', factor: SCALE_SMALL_DOWN });
+add(['大きく'], { kind: 'resize', factor: SCALE_UP });
+add(['小さく'], { kind: 'resize', factor: SCALE_DOWN });
+
+add(['描いて', '描く', '書いて', '追加', '置いて', '作って'], { kind: 'op', op: 'add' });
+add(['移動', '動かして', '動かす', 'ずらして', 'ずらす'], { kind: 'op', op: 'move' });
+add(['消して', '消す', '消去', '削除', '取り除いて'], { kind: 'op', op: 'delete' });
+add(['変えて', '変える', '変更', '塗って', '塗り替えて'], { kind: 'op', op: 'recolor' });
+add(['全部', '全て', 'すべて', '全'], { kind: 'all' });
+add(['へ'], { kind: 'he' });
+add(['と'], { kind: 'and' });
+
+// 意味を持たない語（助詞・丁寧表現・フィラー）。ここに無い未知の語は拒否する。
+add(
+  [
+    'ください', '下さい', 'お願いします', 'お願い', 'です', 'して', 'に', 'を', 'の', 'で', 'は', 'が',
+    'も', 'ね', 'よ', 'えーと', 'えっと', 'ええと', 'あのー', 'あの', 'えー', 'うーん', 'じゃあ', 'まず',
+    '次に', 'それから',
+  ],
+  { kind: 'ignore' },
+);
+
+/** 長い表記を優先して辞書マッチングする。 */
+export const LEXICON: readonly [string, Token][] = entries.sort((a, b) => b[0].length - a[0].length);
+
+/** 通知文用の自然な呼び名（例: 赤い丸）。 */
+export const COLOR_ADJ: Readonly<Record<Color, string>> = {
+  red: '赤い', blue: '青い', yellow: '黄色い', green: '緑の', orange: 'オレンジの', purple: '紫の',
+  pink: 'ピンクの', brown: '茶色い', black: '黒い', white: '白い', gray: '灰色の', beige: 'ベージュの',
+  skyblue: '水色の',
+};
+
+export const SHAPE_JA: Readonly<Record<ShapeType, string>> = {
+  circle: '丸', rectangle: '四角', triangle: '三角形', line: '線',
+};
+
+export const UNDO_PHRASES = new Set([
+  '戻す', '戻して', 'もどして', '取り消し', '取り消して', '取り消す', 'ひとつ戻して', '一つ戻して',
+  '1つ戻して', '元に戻して', 'アンドゥ', 'undo',
+]);
+export const FINISH_PHRASES = new Set([
+  '完成', '完成です', '完成しました', 'ゲーム終了', '終了', '終了です', '終わり', '終わりです',
+]);
+export const YES_PHRASES = new Set(['はい', 'うん', 'ok', 'オーケー']);
+export const NO_PHRASES = new Set(['いいえ', 'いや', 'やめる', 'キャンセル', 'やめて']);

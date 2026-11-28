@@ -1,0 +1,57 @@
+{
+  "id": "house-01",
+  "title": "赤い屋根の家",
+  "difficulty": "easy",
+  "shapes": [
+    {
+      "id": "s1",
+      "type": "rectangle",
+      "color": "beige",
+      "x": 0.5,
+      "y": 0.5,
+      "w": 0.3,
+      "h": 0.3,
+      "rotation": 0
+    },
+    {
+      "id": "s2",
+      "type": "triangle",
+      "color": "red",
+      "x": 0.5,
+      "y": 0.2,
+      "w": 0.3,
+      "h": 0.3,
+      "rotation": 0
+    },
+    {
+      "id": "s3",
+      "type": "circle",
+      "color": "yellow",
+      "x": 0.8,
+      "y": 0.2,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    },
+    {
+      "id": "s4",
+      "type": "rectangle",
+      "color": "skyblue",
+      "x": 0.45,
+      "y": 0.5,
+      "w": 0.1,
+      "h": 0.1,
+      "rotation": 0
+    },
+    {
+      "id": "s5",
+      "type": "rectangle",
+      "color": "brown",
+      "x": 0.55,
+      "y": 0.55,
+      "w": 0.1,
+      "h": 0.1,
+      "rotation": 0
+    }
+  ]
+}

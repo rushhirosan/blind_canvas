@@ -1,0 +1,232 @@
+import { MOVE_NORMAL, MOVE_SMALL, type Direction, type PositionName } from '../drawing/dictionary';
+import type { Color, ShapeType } from '../drawing/types';
+import {
+  FINISH_PHRASES,
+  LEXICON,
+  NO_PHRASES,
+  UNDO_PHRASES,
+  YES_PHRASES,
+  type Token,
+} from './lexicon';
+import type { Command, OmittedField, ParseErrorCode, ParseResult, Placement, TargetRef } from './types';
+
+const fail = (code: ParseErrorCode, message: string): ParseResult => ({ ok: false, code, message });
+const success = (command: Command, omitted: OmittedField[] = []): ParseResult => ({
+  ok: true,
+  command,
+  omitted,
+});
+
+const UNKNOWN = '認識できませんでした。もう一度お願いします';
+
+/** NFKC正規化し、句読点・空白を除く。 */
+export function normalize(text: string): string {
+  return text.normalize('NFKC').toLowerCase().replace(/[\s、。，．,.!?！？「」『』・…~〜]/g, '');
+}
+
+const LEADING_FILLER = /^(えーと|えっと|ええと|あのー|あの|えー|うーん|じゃあ|まず)+/;
+const TRAILING_POLITE = /(ください|下さい|お願いします|お願い)$/;
+
+function stripFillers(text: string): string {
+  return text.replace(LEADING_FILLER, '').replace(TRAILING_POLITE, '');
+}
+
+const NEGATION = /(ない|ません|なく|やめ|禁止|抜き)/;
+const QUANTITY =
+  /[0-9]|[一二三四五六七八九十]+[つ個枚本回]|ふたつ|みっつ|よっつ|いつつ|たくさん|いくつか|両方/;
+
+/** 全消去確認への応答。「はい」「いいえ」以外は null（確認中は他の発話を受理しない）。 */
+export function parseConfirmation(text: string): 'yes' | 'no' | null {
+  const t = stripFillers(normalize(text));
+  if (YES_PHRASES.has(t)) return 'yes';
+  if (NO_PHRASES.has(t)) return 'no';
+  return null;
+}
+
+function tokenize(text: string): Token[] | null {
+  const tokens: Token[] = [];
+  let i = 0;
+  while (i < text.length) {
+    const hit = LEXICON.find(([surface]) => text.startsWith(surface, i));
+    if (!hit) return null; // 未知の語は推測せず拒否する
+    if (hit[1].kind !== 'ignore') tokens.push(hit[1]);
+    i += hit[0].length;
+  }
+  return tokens;
+}
+
+const ofKind = <K extends Token['kind']>(tokens: Token[], kind: K) =>
+  tokens.filter((t): t is Extract<Token, { kind: K }> => t.kind === kind);
+
+const DIR_VECTOR: Record<Direction, [number, number]> = {
+  left: [-1, 0],
+  right: [1, 0],
+  up: [0, -1],
+  down: [0, 1],
+};
+
+const DIR_TO_POSITION: Record<Direction, PositionName> = {
+  left: 'left',
+  right: 'right',
+  up: 'top',
+  down: 'bottom',
+};
+
+/** 対象参照: 最後 / 色 / 形の条件。条件が何もなければ null。 */
+function buildTarget(tokens: Token[], color?: Color): TargetRef | null {
+  const last = ofKind(tokens, 'last').length > 0;
+  const shape = ofKind(tokens, 'shape')[0];
+  const type: ShapeType | undefined = shape && shape.type !== 'any' ? shape.type : undefined;
+  if (!last && !shape) return null;
+  return { last, ...(type ? { type } : {}), ...(color ? { color } : {}) };
+}
+
+/**
+ * 1確定発話を1命令として決定的に解析する（REQ-CM-001）。お題は参照しない。
+ * 構文エラーのみ返し、対象解決・境界エラーは applyCommand が返す。
+ */
+export function parseCommand(input: string): ParseResult {
+  const text = stripFillers(normalize(input));
+  if (text === '') return fail('unknown_command', UNKNOWN);
+
+  if (UNDO_PHRASES.has(text)) return success({ kind: 'undo' });
+  if (FINISH_PHRASES.has(text)) return success({ kind: 'finish' });
+
+  if (NEGATION.test(text)) return fail('unsupported', '否定の指示には対応していません');
+  if (QUANTITY.test(text)) {
+    return fail('unsupported', '数の指定には対応していません。1つずつ指示してください');
+  }
+
+  const tokens = tokenize(text);
+  if (!tokens || tokens.length === 0) return fail('unknown_command', UNKNOWN);
+
+  if (ofKind(tokens, 'and').length > 0) {
+    return fail('unsupported', '複数の指示は1回ずつ話してください');
+  }
+
+  const ops = ofKind(tokens, 'op');
+  const resizes = ofKind(tokens, 'resize');
+  const colors = ofKind(tokens, 'color');
+  const shapes = ofKind(tokens, 'shape');
+  const dirs = ofKind(tokens, 'dir');
+  const littles = ofKind(tokens, 'little');
+  const hasAll = ofKind(tokens, 'all').length > 0;
+  const hasDirHe = tokens.some((t, i) => t.kind === 'dir' && tokens[i + 1]?.kind === 'he');
+  const opKinds = new Set(ops.map((o) => o.op));
+  if (opKinds.size + (resizes.length > 0 ? 1 : 0) > 1) {
+    return fail('unsupported', '複数の指示は1回ずつ話してください');
+  }
+
+  // 全消去（確認は状態機械が行う）
+  if (hasAll) {
+    if (opKinds.has('delete') && tokens.every((t) => t.kind === 'all' || t.kind === 'op')) {
+      return success({ kind: 'clear' });
+    }
+    return fail('unsupported', '「全部消して」のみ対応しています');
+  }
+
+  if (opKinds.has('delete')) {
+    if (tokens.some((t) => ['size', 'aspect', 'center', 'corner', 'dir', 'little'].includes(t.kind))) {
+      return fail('unsupported', UNKNOWN);
+    }
+    if (colors.length > 1) return fail('unsupported', '色は1つだけ指定してください');
+    const target = buildTarget(tokens, colors[0]?.color);
+    if (!target) return fail('missing_field', '消す図形を指定してください（例: 最後の図形を消して）');
+    return success({ kind: 'delete', target });
+  }
+
+  if (opKinds.has('recolor')) {
+    if (colors.length === 0) return fail('missing_field', '変更後の色を指定してください');
+    if (colors.length > 2) return fail('unsupported', '色は多くても2つまで指定できます');
+    const newColor = colors[colors.length - 1]!.color;
+    const targetColor = colors.length === 2 ? colors[0]!.color : undefined;
+    const target = buildTarget(tokens, targetColor);
+    if (!target) return fail('missing_field', '色を変える図形を指定してください（例: 最後の図形を青に変えて）');
+    return success({ kind: 'recolor', target, color: newColor });
+  }
+
+  if (resizes.length > 0) {
+    if (resizes.length > 1) return fail('unsupported', '複数の指示は1回ずつ話してください');
+    if (colors.length > 1) return fail('unsupported', '色は1つだけ指定してください');
+    const target = buildTarget(tokens, colors[0]?.color);
+    if (!target) return fail('missing_field', '大きさを変える図形を指定してください（例: 最後の丸を小さくして）');
+    return success({ kind: 'resize', target, factor: resizes[0]!.factor });
+  }
+
+  if (opKinds.has('move') || hasDirHe) {
+    if (dirs.length === 0) return fail('missing_field', '移動する向きを指定してください（上・下・左・右）');
+    if (dirs.length > 1) return fail('unsupported', '移動の向きは1つだけ指定してください');
+    if (ofKind(tokens, 'corner').length > 0 || ofKind(tokens, 'center').length > 0) {
+      return fail('unsupported', '移動は上下左右のみ対応しています');
+    }
+    if (colors.length > 1) return fail('unsupported', '色は1つだけ指定してください');
+    // 「その右に」のような向きだけの参照は対象にしない。図形名・最後などの指定を要求する。
+    const target = buildTarget(tokens, colors[0]?.color);
+    if (!target) return fail('missing_field', '移動する図形を指定してください（例: 最後の図形を右に移動）');
+    const [ux, uy] = DIR_VECTOR[dirs[0]!.dir];
+    const amount = littles.length > 0 ? MOVE_SMALL : MOVE_NORMAL;
+    return success({ kind: 'move', target, dx: ux * amount, dy: uy * amount });
+  }
+
+  // 追加
+  if (littles.length > 0) return fail('unsupported', UNKNOWN);
+  if (shapes.length > 1) return fail('unsupported', '図形は1つずつ指示してください');
+  if (colors.length > 1) return fail('unsupported', '色は1つだけ指定してください');
+  const sizes = ofKind(tokens, 'size');
+  const aspects = ofKind(tokens, 'aspect');
+  if (sizes.length > 1 || aspects.length > 1) return fail('unsupported', '大きさ・形の指定は1つだけにしてください');
+  const shape = shapes[0];
+  if (!shape || shape.type === 'any') {
+    return fail('missing_field', '図形の種類を指定してください（丸・四角・三角形・線）');
+  }
+  const color = colors[0]?.color;
+  if (!color) return fail('missing_field', '色を指定してください（例: 赤い丸）');
+  const aspect = aspects[0]?.aspect;
+  if (shape.square && aspect) return fail('unsupported', '正方形には縦長・横長を指定できません');
+  if (shape.type === 'circle' && aspect) return fail('unsupported', '丸には縦長・横長を指定できません');
+
+  const lastIndex = tokens.findIndex((t) => t.kind === 'last');
+  const relativeDir =
+    lastIndex >= 0 && tokens[lastIndex + 1]?.kind === 'dir'
+      ? (tokens[lastIndex + 1] as Extract<Token, { kind: 'dir' }>).dir
+      : undefined;
+  if (lastIndex >= 0 && relativeDir === undefined) {
+    return fail('unsupported', '「その上に〜」のように位置を指定してください');
+  }
+  const positionTokens = tokens.filter(
+    (t) => t.kind === 'center' || t.kind === 'corner' || t.kind === 'dir',
+  );
+  if (positionTokens.length > 1 && relativeDir === undefined) {
+    return fail('unsupported', '位置は1つだけ指定してください');
+  }
+  if (relativeDir !== undefined && positionTokens.length > 1) {
+    return fail('unsupported', '位置は1つだけ指定してください');
+  }
+
+  const omitted: OmittedField[] = [];
+  let placement: Placement;
+  if (relativeDir !== undefined) {
+    placement = { kind: 'relative', direction: relativeDir };
+  } else if (positionTokens.length === 0) {
+    placement = { kind: 'absolute', position: 'center' };
+    omitted.push('placement');
+  } else {
+    const p = positionTokens[0]!;
+    const position: PositionName =
+      p.kind === 'center' ? 'center' : p.kind === 'corner' ? p.position : DIR_TO_POSITION[(p as { dir: Direction }).dir];
+    placement = { kind: 'absolute', position };
+  }
+  if (sizes.length === 0) omitted.push('size');
+
+  return success(
+    {
+      kind: 'add',
+      type: shape.type,
+      color,
+      placement,
+      size: sizes[0]?.size ?? 'm',
+      ...(aspect ? { aspect } : {}),
+    },
+    omitted,
+  );
+}

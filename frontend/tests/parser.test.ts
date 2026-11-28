@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest';
+import { parseCommand, parseConfirmation } from '../src/domain/commands/parser';
+import type { Command } from '../src/domain/commands/types';
+
+const parsed = (text: string) => {
+  const r = parseCommand(text);
+  if (!r.ok) throw new Error(`parse failed: ${text} -> ${r.code}`);
+  return r;
+};
+const add = (over: Partial<Extract<Command, { kind: 'add' }>>): Command => ({
+  kind: 'add',
+  type: 'circle',
+  color: 'red',
+  placement: { kind: 'absolute', position: 'center' },
+  size: 'm',
+  ...over,
+});
+
+describe('REQ-CM-001 追加', () => {
+  it('AC-CM-001-01: 「中央に赤い丸を描いて」→ add circle red center normal', () => {
+    expect(parsed('中央に赤い丸を描いて').command).toEqual(add({}));
+  });
+
+  it.each([
+    ['左下に小さな青い四角', add({ type: 'rectangle', color: 'blue', placement: { kind: 'absolute', position: 'bottom-left' }, size: 's' })],
+    ['右上に小さな黄色い丸', add({ color: 'yellow', placement: { kind: 'absolute', position: 'top-right' }, size: 's' })],
+    ['その上に赤い三角形', add({ type: 'triangle', placement: { kind: 'relative', direction: 'up' } })],
+    ['その右に黄色い丸', add({ color: 'yellow', placement: { kind: 'relative', direction: 'right' } })],
+    ['中央に横長の緑の四角', add({ type: 'rectangle', color: 'green', aspect: 'wide' })],
+    ['上に縦の黒い線', add({ type: 'line', color: 'black', placement: { kind: 'absolute', position: 'top' }, aspect: 'tall' })],
+    ['中央にとても小さい水色の四角', add({ type: 'rectangle', color: 'skyblue', size: 'xs' })],
+    ['えーと、右に大きなピンクの三角を描いてください。', add({ type: 'triangle', color: 'pink', placement: { kind: 'absolute', position: 'right' }, size: 'l' })],
+    ['中央にとても大きいオレンジ色の長方形', add({ type: 'rectangle', color: 'orange', size: 'xl' })],
+    ['真ん中に紫の円', add({ color: 'purple' })],
+    ['下部に灰色の直線', add({ type: 'line', color: 'gray', placement: { kind: 'absolute', position: 'bottom' } })],
+  ])('%s', (text, expected) => {
+    expect(parsed(text).command).toEqual(expected);
+  });
+
+  it('全角数字・全角記号を正規化する（NFKC）', () => {
+    expect(parsed('中央に赤い丸を描いて！').command).toEqual(add({}));
+  });
+
+  it('位置・サイズ未指定は中央・普通とし、補ったことを返す', () => {
+    const r = parsed('赤い丸');
+    expect(r.command).toEqual(add({}));
+    expect(r.omitted).toEqual(['placement', 'size']);
+    expect(parsed('中央に赤い丸').omitted).toEqual(['size']);
+    expect(parsed('その上に小さな赤い丸').omitted).toEqual([]);
+  });
+});
+
+describe('REQ-CM-001 編集・終了・Undo', () => {
+  it.each([
+    ['最後の図形を少し左に移動', { kind: 'move', target: { last: true }, dx: -0.05, dy: 0 }],
+    ['最後の図形を右に移動', { kind: 'move', target: { last: true }, dx: 0.15, dy: 0 }],
+    ['赤い丸を下へ', { kind: 'move', target: { last: false, type: 'circle', color: 'red' }, dx: 0, dy: 0.15 }],
+    ['最後の丸を少し小さくして', { kind: 'resize', target: { last: true, type: 'circle' }, factor: 0.8 }],
+    ['最後の図形を大きくして', { kind: 'resize', target: { last: true }, factor: 1.5 }],
+    ['最後の図形を青に変えて', { kind: 'recolor', target: { last: true }, color: 'blue' }],
+    ['赤い丸を青に変えて', { kind: 'recolor', target: { last: false, type: 'circle', color: 'red' }, color: 'blue' }],
+    ['最後の図形を消して', { kind: 'delete', target: { last: true } }],
+    ['赤い丸を消して', { kind: 'delete', target: { last: false, type: 'circle', color: 'red' } }],
+    ['戻す', { kind: 'undo' }],
+    ['一つ戻して', { kind: 'undo' }],
+    ['取り消して', { kind: 'undo' }],
+    ['全部消して', { kind: 'clear' }],
+    ['完成', { kind: 'finish' }],
+    ['ゲーム終了', { kind: 'finish' }],
+  ])('%s', (text, expected) => {
+    expect(parsed(text).command).toEqual(expected);
+  });
+
+  it('大きく=1.5、小さく=1/1.5、少し=1.2/0.8', () => {
+    const f = (t: string) => (parsed(t).command as { factor: number }).factor;
+    expect(f('最後の丸を少し大きくして')).toBe(1.2);
+    expect(f('最後の丸を小さくして')).toBeCloseTo(1 / 1.5);
+  });
+
+  it('finishは単独命令に限る（「完成したら…」では終了しない）', () => {
+    expect(parseCommand('完成したら赤い丸を描いて').ok).toBe(false);
+    expect(parseCommand('完成したら終了').ok).toBe(false);
+  });
+});
+
+describe('REQ-CM-002 拒否（推測しない）', () => {
+  it.each([
+    ['青い丸を描かないで', 'unsupported'],
+    ['丸を3つ描いて', 'unsupported'],
+    ['赤い丸を二つ描いて', 'unsupported'],
+    ['赤い丸と青い四角を描いて', 'unsupported'],
+    ['中央に赤い丸、右に青い四角', 'unsupported'],
+    ['赤い円を横長にして描いて', 'unsupported'],
+    ['中央に横長の赤い丸', 'unsupported'],
+    ['中央に横長の赤い正方形', 'unsupported'],
+    ['円を描いて', 'missing_field'],
+    ['その赤い丸を描いて', 'unsupported'],
+    ['こんにちは', 'unknown_command'],
+    ['', 'unknown_command'],
+    ['中央に丸', 'missing_field'],
+    ['中央に赤を描いて', 'missing_field'],
+    ['中央に赤い図形', 'missing_field'],
+    ['青に変えて', 'missing_field'],
+    ['最後の図形を変えて', 'missing_field'],
+    ['最後の図形を移動', 'missing_field'],
+    ['少し右に移動', 'missing_field'],
+    ['全部', 'unsupported'],
+    ['全部赤くして', 'unknown_command'],
+  ])('%s → %s', (text, code) => {
+    const r = parseCommand(text);
+    expect(r).toMatchObject({ ok: false, code });
+  });
+
+  it('パーサーはお題やキャンバスの状態を受け取らない（引数は文字列のみ）', () => {
+    expect(parseCommand.length).toBe(1);
+  });
+});
+
+describe('全消去の確認応答', () => {
+  it('はい/いいえのみ受理し、それ以外はnull', () => {
+    expect(parseConfirmation('はい')).toBe('yes');
+    expect(parseConfirmation('はい、お願いします')).toBe('yes');
+    expect(parseConfirmation('いいえ')).toBe('no');
+    expect(parseConfirmation('赤い丸を描いて')).toBeNull();
+  });
+});

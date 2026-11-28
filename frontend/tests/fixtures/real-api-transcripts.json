@@ -1,0 +1,9 @@
+{
+  "_note": "実AmiVoice API(-a-general, nolog)が返した確定認識(final)の本文。入力は人の声ではなくmacOS `say` の日本語合成音声(2026-11-28, TASK-009)。末尾の句読点も実際のまま。",
+  "cases": [
+    { "voice": "Eddy", "spoken": "中央に赤い丸を描いて", "final": "中央に赤い丸を描いて、", "expect": "add circle red center" },
+    { "voice": "Kyoko", "spoken": "右上に小さな黄色い三角形", "final": "右上に小さな黄色い三角形", "expect": "add triangle yellow top-right" },
+    { "voice": "Kyoko", "spoken": "真ん中に赤い丸を描いて", "final": "真ん中に赤い丸を描いて、", "expect": "add circle red center" },
+    { "voice": "Kyoko", "spoken": "中央に赤い丸を描いて", "final": "順応に赤い丸を描いて、", "expect": "reject" }
+  ]
+}
