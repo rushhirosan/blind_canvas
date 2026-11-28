@@ -1,5 +1,10 @@
 # 仕様変更履歴
 
+## 所有者決定の反映 — 2026-11-28（ADR-010）
+- 公開版の既定入力を**音声**に決定（Mockは開発・テスト用）。Ready中のマイク使用中表示は許容し、開始前のAmiVoiceへの音声送信禁止をAC-SP-002-02として明文化。nologを維持。回転文法・複数命令は保留。
+- 反映先: SPEC（スコープ・未決定事項）、SPEECH（REQ-SP-002）、UI（S02/S03）、GAME、SECURITY、COMMANDS（保留事項）、ACCEPTANCE、TASKS（TASK-015に既定音声化を追加）、HANDOFF、ADR-010。
+- 実装は未（既定を音声にするUI変更はTASK-015）。動作確認済みコードはブランチ `feature/classic-voice-mvp` にローカルコミット済み（push未実施）。
+
 ## 実装状況の記録 — 2026-11-28（仕様の変更なし）
 - TASK-001〜009を実装・検証（Classic mock/音声、AmiVoice nolog中継、採点、E2E）。仕様・契約・ADRは変更していない。
 - 実装上の判断・仕様との差異は `docs/HANDOFF.md` §4に集約（音声送信の同意の配置、マイクを開くタイミング、上流接続の時期、入力方法切替、Originなし拒否、`AMIVOICE_PROFILE_WORDS`（既定無効）など）。仕様変更が必要なものは所有者の承認後にSPEC/ADRへ反映する。

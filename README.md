@@ -8,7 +8,8 @@ Don't draw. Just talk.
 
 - **Classicモード**が「テキスト入力（mock・練習/開発用）」と「マイク音声（AmiVoice実API）」の両方で、設定 → 準備 → 描画 → 採点 → 結果 → 再挑戦まで完結します（TASK-001〜009）。
 - **未実装（P0）**: ステージ5問以上（現在1問）、初回チュートリアル、結果PNG共有、Docker/本番配信/CI、実機（iOS/Android）確認。詳細は [docs/HANDOFF.md](docs/HANDOFF.md) と [docs/TASKS.md](docs/TASKS.md)。
-- 作業ツリーは**未コミット**です（コミット・pushは所有者の指示後）。
+- コードはブランチ `feature/classic-voice-mvp` に**ローカルコミット済み**です（pushは所有者の明示許可後）。
+- **所有者決定（2026-11-28、[ADR-010](docs/adr/ADR-010.md)）**: 公開版の既定入力は音声（UI変更はTASK-015で実装予定。現在の既定はテキスト）／Mockは開発・テスト用／開始前にAmiVoiceへ音声を送信しない／nolog維持／回転文法・複数命令は保留。
 
 ## 前提
 

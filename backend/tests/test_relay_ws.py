@@ -113,6 +113,7 @@ def test_full_flow_partial_final_stop_ended_and_release():
 
 
 def test_ac_sp_002_01_audio_before_started_is_rejected_and_never_sent_upstream():
+    # AC-SP-002-01 / AC-SP-002-02(ADR-010): started前（Ready中を含む）の音声は拒否し、上流へ接続も送信もしない。
     client, up = make_client()
     with client, connect(client) as ws:
         conn = Conn(ws)

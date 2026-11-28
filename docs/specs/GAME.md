@@ -136,3 +136,4 @@ any active state -> ABORTED -> CONFIG
 ## v0.2.0 補足
 - 初回は Classic / Normal / 60秒、Easyのお題5図形を初回チュートリアルの明示的な例外とする。観察中は録音・送信しない。
 - 時間切れ後は既送信音声のfinalのみ受理。finish確定後は後続コマンドを無視。終了待ちタイムアウト時の結果は不完全と明記し通常履歴に保存しない。
+- 2026-11-28（ADR-010）: 準備（PREPARING/READY）中はマイク許可・取得を行ってよい（使用中表示は許容）が、STARTING→PLAYING（`started`）より前にAmiVoiceへ音声を送信しない。

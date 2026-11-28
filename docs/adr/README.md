@@ -9,3 +9,4 @@
 - [ADR-007 — MVPでDBなし](ADR-007.md)
 - [ADR-008 — 共有Skillsの一元化](ADR-008.md)
 - [ADR-009 — コンテスト優先のP0と成果評価](ADR-009.md)
+- [ADR-010 — 音声を既定入力とする・Mockは開発/テスト用・nolog維持](ADR-010.md)

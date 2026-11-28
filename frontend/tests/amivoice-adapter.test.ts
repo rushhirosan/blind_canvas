@@ -95,7 +95,7 @@ describe('REQ-SP-001/002 AmiVoiceSpeechAdapter: 準備と開始', () => {
     expect(speechSocketUrl({ protocol: 'http:', host: 'localhost:5173' })).toBe('ws://localhost:5173/ws/speech');
   });
 
-  it('AC-SP-002-01: startedを受け取るまで音声を送信しない（準備中・開始待ち）', async () => {
+  it('AC-SP-002-01 / AC-SP-002-02: startedを受け取るまで（Ready中のマイク有効時を含め）音声を送信しない', async () => {
     const { adapter, socket, mic } = await setup();
     mic.onChunk(chunk()); // ready前
     socket.receive({ type: 'ready' });

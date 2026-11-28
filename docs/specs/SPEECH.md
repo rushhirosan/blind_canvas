@@ -19,11 +19,19 @@ Then finalを生成しゲーム本体のパーサーを通る
 
 **MUST:** started以降だけ16kHz mono PCMを送信する。
 
+**MUST（ADR-010）:** Ready画面などでマイクが有効でも、ゲーム開始操作とサーバの`started`より前にAmiVoiceへ音声を送信しない。クライアントは`started`まで取得音声を破棄し、サーバは`start`まで上流へ接続せず、`started`前の音声を拒否する。
+
 ```gherkin
 # AC-SP-002-01
 Given サーバがまだstartedを返していない
 When 音声チャンクが生成される
 Then 上流に音声を送信しない
+
+# AC-SP-002-02 (ADR-010)
+Given Ready画面でマイクが有効でゲームを開始していない
+When マイク音声が生成される
+Then クライアントは音声を破棄しサーバへ送信しない
+And サーバは上流へ接続せず、started前に届いた音声を拒否する
 ```
 
 ### REQ-SP-003 — 確定結果
@@ -135,10 +143,15 @@ interface SpeechAdapter {
 }
 ```
 
-`AmiVoiceSpeechAdapter` と `MockSpeechAdapter` の2種類を実装する。mockはテキスト入力により `final` を生成し、本番と同じパーサー・reducerを通す。公開版に mock を表示する場合は練習/デモと明示し、音声プレイと混同しない。
+`AmiVoiceSpeechAdapter` と `MockSpeechAdapter` の2種類を実装する。mockはテキスト入力により `final` を生成し、本番と同じパーサー・reducerを通す。公開版に mock を表示する場合は練習/デモと明示し、音声プレイと混同しない。**公開版の既定の入力方法は音声（ADR-010）。mockは開発・テスト用**で、サーバが音声を提供できないときだけテキスト入力にフォールバックする。
 
 ## v0.2.0 補足
 - SHOULD: 途中認識結果を文字で表示する。MAY: 確定時に効果音を再生する。MUST NOT: 途中結果で作品を変更する。
 - 内部JSONの正本は `contracts/speech.schema.json`。方向、状態、バイナリの検証は本書とSECURITY.mdが定義する。`started`も契約に含む。
 - segmentIdは接続ごとの正整数。同じIDの再配信を無視するが同一テキストの別発話は許可。上流のイベントを再接続で再送しない。
 - 実API検証はユーザー許可後。mock成功は実API成功を意味しない。
+
+## 2026-11-28 所有者決定（ADR-010）
+- 公開版の既定入力は音声。mockは開発・テスト用として維持。Ready画面のマイク使用中表示は許容するが、開始前はAmiVoiceへ音声を送信しない（AC-SP-002-02）。
+- 上流はnologを維持。回転文法・複数命令は保留（COMMANDS参照）。
+- 実装状況: 開始前送信禁止はクライアント・サーバとも実装・テスト済み。**既定入力を音声にするUI変更は未実装**（TASK-015）。
