@@ -1,0 +1,22 @@
+[project]
+name = "blind-canvas-backend"
+version = "0.0.0"
+requires-python = ">=3.11"
+# 依存は動作確認した版に固定する（ARCHITECTURE: 依存関係を固定）。
+dependencies = [
+  "fastapi==0.165.0",
+  "uvicorn[standard]==0.54.0",
+  # AmiVoice上流へのWebSocketクライアント（uvicorn[standard]が同梱済みの版に固定）
+  "websockets==17.4",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.2.0",
+  "httpx==0.29.0",
+  "jsonschema==4.26.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

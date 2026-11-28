@@ -1,0 +1,56 @@
+import pytest
+
+from app.config import ConfigError, load_settings
+from app.main import create_app
+
+
+def clear(monkeypatch):
+    for name in ("SPEECH_PROVIDER", "AMIVOICE_API_KEY", "AMIVOICE_WS_URL", "ALLOWED_ORIGINS"):
+        monkeypatch.delenv(name, raising=False)
+
+
+def test_ac_sec_003_01_amivoice_without_key_fails_startup(monkeypatch):
+    clear(monkeypatch)
+    monkeypatch.setenv("SPEECH_PROVIDER", "amivoice")
+    with pytest.raises(ConfigError):
+        load_settings()
+    with pytest.raises(ConfigError):
+        create_app()
+
+
+def test_amivoice_with_key_and_nolog_url_loads_and_hides_key_in_repr(monkeypatch):
+    clear(monkeypatch)
+    monkeypatch.setenv("SPEECH_PROVIDER", "amivoice")
+    monkeypatch.setenv("AMIVOICE_API_KEY", "dummy-key-value")
+    s = load_settings()
+    assert s.amivoice_api_key == "dummy-key-value"
+    assert "dummy-key-value" not in repr(s)
+
+
+@pytest.mark.parametrize(
+    "url",
+    ["wss://acp-api.amivoice.com/v1/", "wss://acp-api.amivoice.com/v1/nolog", "ws://acp-api.amivoice.com/v1/nolog/"],
+)
+def test_upstream_url_must_be_nolog_wss_with_trailing_slash(monkeypatch, url):
+    clear(monkeypatch)
+    monkeypatch.setenv("SPEECH_PROVIDER", "amivoice")
+    monkeypatch.setenv("AMIVOICE_API_KEY", "dummy")
+    monkeypatch.setenv("AMIVOICE_WS_URL", url)
+    with pytest.raises(ConfigError):
+        load_settings()
+
+
+def test_mock_mode_needs_no_key(monkeypatch):
+    clear(monkeypatch)
+    assert load_settings().speech_provider == "mock"
+
+
+def test_profile_words_are_disabled_by_default_and_validated(monkeypatch):
+    clear(monkeypatch)
+    monkeypatch.delenv("AMIVOICE_PROFILE_WORDS", raising=False)
+    assert load_settings().amivoice_profile_words == ""  # 未設定=使わない
+    monkeypatch.setenv("AMIVOICE_PROFILE_WORDS", "丸 まる|水色 みずいろ")
+    assert load_settings().amivoice_profile_words == "丸 まる|水色 みずいろ"
+    monkeypatch.setenv("AMIVOICE_PROFILE_WORDS", 'x y" z')
+    with pytest.raises(ConfigError):
+        load_settings()
