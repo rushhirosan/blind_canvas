@@ -1,0 +1,47 @@
+{
+  "id": "flag-01",
+  "title": "旗",
+  "difficulty": "easy",
+  "shapes": [
+    {
+      "id": "s1",
+      "type": "rectangle",
+      "color": "red",
+      "x": 0.5,
+      "y": 0.5,
+      "w": 0.63,
+      "h": 0.315,
+      "rotation": 0
+    },
+    {
+      "id": "s2",
+      "type": "line",
+      "color": "black",
+      "x": 0.175,
+      "y": 0.5,
+      "w": 0.45,
+      "h": 0.02,
+      "rotation": 90
+    },
+    {
+      "id": "s3",
+      "type": "circle",
+      "color": "yellow",
+      "x": 0.5,
+      "y": 0.5,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    },
+    {
+      "id": "s4",
+      "type": "circle",
+      "color": "skyblue",
+      "x": 0.8,
+      "y": 0.2,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    }
+  ]
+}

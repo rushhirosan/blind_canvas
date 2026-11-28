@@ -18,7 +18,10 @@ const appearance = (shapes: readonly Shape[]) =>
   shapes.map(({ id: _id, ...rest }) => rest); // 描画順を保ったまま、IDを除いた外観
 
 describe('ステージ契約', () => {
-  it('ステージIDは一意で、全ステージが描画・境界・図形数の制約を満たす', () => {
+  it('AC-ST-001-01: 5件以上でEasy/Normalが各1以上かつIDは一意', () => {
+    expect(STAGES.length).toBeGreaterThanOrEqual(5);
+    expect(STAGES.filter((s) => s.difficulty === 'easy').length).toBeGreaterThanOrEqual(1);
+    expect(STAGES.filter((s) => s.difficulty === 'normal').length).toBeGreaterThanOrEqual(1);
     const ids = STAGES.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const stage of STAGES) expect(validateStage(stage)).toEqual([]);

@@ -9,6 +9,9 @@ const utterances: string[] = JSON.parse(
 async function startGame(page: import('@playwright/test').Page) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Play' }).click();
+  // 既定は Normal。house-01 の発話列で100点にするため Easy のお題を明示する。
+  await page.getByRole('radio', { name: 'Easy' }).check();
+  await page.getByLabel('お題').selectOption('house-01');
   await page.getByRole('button', { name: '次へ' }).click();
   await expect(page.getByRole('status').filter({ hasText: '準備完了' })).toBeVisible();
   await page.getByRole('button', { name: '開始' }).click();

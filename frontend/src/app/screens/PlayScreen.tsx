@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ShapeCanvas } from '../../components/ShapeCanvas';
-import type { GameState } from '../../features/game/types';
+import type { GameState, TranscriptEntry } from '../../features/game/types';
 import { useNow } from '../useNow';
 
 type Props = {
@@ -9,6 +9,14 @@ type Props = {
   onConfirmClear: (answer: boolean) => void;
   onFinish: () => void;
   onAbort: () => void;
+};
+
+const STATUS_LABEL: Record<TranscriptEntry['status'], string> = {
+  applied: '反映',
+  rejected: '拒否',
+  finish: '終了',
+  confirm: '確認',
+  info: '情報',
 };
 
 /**
@@ -88,27 +96,41 @@ export function PlayScreen({ state, onSubmitText, onConfirmClear, onFinish, onAb
       )}
 
       {state.inputMode === 'text' && (
-      <form className="text-input" onSubmit={submit}>
-        <label htmlFor="utterance">発話（テキスト入力）</label>
-        <input
-          id="utterance"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          disabled={!playing}
-          placeholder="例: 中央に赤い丸を描いて"
-          autoComplete="off"
-          autoFocus
-        />
-        <button type="submit" disabled={!playing || text.trim() === ''}>
-          送信
-        </button>
-      </form>
+        <form className="text-input" onSubmit={submit}>
+          <label htmlFor="utterance">発話（テキスト入力）</label>
+          <input
+            id="utterance"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            disabled={!playing}
+            placeholder="例: 中央に赤い丸を描いて"
+            autoComplete="off"
+            autoFocus
+          />
+          <button type="submit" disabled={!playing || text.trim() === ''}>
+            送信
+          </button>
+        </form>
       )}
+
+      <aside className="command-coach" aria-label="言い方のコツ">
+        <h3>言い方のコツ</h3>
+        <ul>
+          <li>1回の発話に「位置＋色＋図形」をまとめる（途中で切らない）</li>
+          <li>相対位置は「その上／下／左／右に〜」だけ（「三角の右に」は不可）</li>
+          <li>拒否された発話は下のログに残るが、作品には反映されない</li>
+        </ul>
+      </aside>
 
       {state.transcripts.length > 0 && (
         <ol className="transcripts" aria-label="発話ログ">
-          {state.transcripts.map((t, i) => (
-            <li key={i}>{t}</li>
+          {state.transcripts.map((entry, i) => (
+            <li key={i} className={`transcript transcript-${entry.status}`}>
+              <span className="transcript-status">{STATUS_LABEL[entry.status]}</span>
+              <span className="transcript-text">「{entry.text}」</span>
+              <span className="transcript-detail">{entry.detail}</span>
+              {entry.tip && <span className="transcript-tip">ヒント: {entry.tip}</span>}
+            </li>
           ))}
         </ol>
       )}

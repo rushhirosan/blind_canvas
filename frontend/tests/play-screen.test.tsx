@@ -41,4 +41,34 @@ describe('Classic表示制御 / Blind', () => {
     expect(html).not.toContain('ひみつのタイトル');
     expect(html).not.toMatch(/0\.5/);
   });
+
+  it('発話ログに反映/拒否とヒントを出し、作品座標は出さない', () => {
+    const withLog = {
+      ...state,
+      transcripts: [
+        { text: '中央に赤い丸を描いて', status: 'applied' as const, detail: '赤い丸を追加しました' },
+        {
+          text: '赤い三角の右に黄色い丸',
+          status: 'rejected' as const,
+          detail: '図形は1つずつ指示してください',
+          tip: 'その右に黄色い丸',
+        },
+      ],
+    };
+    const logHtml = renderToStaticMarkup(
+      <PlayScreen
+        state={withLog}
+        onSubmitText={() => true}
+        onConfirmClear={() => {}}
+        onFinish={() => {}}
+        onAbort={() => {}}
+      />,
+    );
+    expect(logHtml).toContain('発話ログ');
+    expect(logHtml).toContain('反映');
+    expect(logHtml).toContain('拒否');
+    expect(logHtml).toContain('ヒント');
+    expect(logHtml).toContain('言い方のコツ');
+    expect(logHtml).not.toMatch(/x":0\./);
+  });
 });

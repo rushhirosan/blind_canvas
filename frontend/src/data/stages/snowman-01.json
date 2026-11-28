@@ -1,0 +1,57 @@
+{
+  "id": "snowman-01",
+  "title": "雪だるま",
+  "difficulty": "easy",
+  "shapes": [
+    {
+      "id": "s1",
+      "type": "circle",
+      "color": "gray",
+      "x": 0.5,
+      "y": 0.775,
+      "w": 0.45,
+      "h": 0.45,
+      "rotation": 0
+    },
+    {
+      "id": "s2",
+      "type": "circle",
+      "color": "gray",
+      "x": 0.5,
+      "y": 0.4,
+      "w": 0.3,
+      "h": 0.3,
+      "rotation": 0
+    },
+    {
+      "id": "s3",
+      "type": "circle",
+      "color": "gray",
+      "x": 0.5,
+      "y": 0.16,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    },
+    {
+      "id": "s4",
+      "type": "triangle",
+      "color": "orange",
+      "x": 0.68,
+      "y": 0.16,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    },
+    {
+      "id": "s5",
+      "type": "circle",
+      "color": "skyblue",
+      "x": 0.2,
+      "y": 0.2,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    }
+  ]
+}

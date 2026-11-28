@@ -18,7 +18,7 @@
 - [x] `mock` モードで API キーなしにローカル起動できる。（E2E classic.spec / README手順で確認）
 - [x] Classicの画像表示制御が仕様通りである。未実装P1を選択できない。（AC-GM-001-01 SSRテスト＋E2E。P1モードは非表示）
 - [x] 30〜180秒の描画時間を既定の刻みで設定できる。（15秒刻み。AC-GM-002-01 単体＋E2E）
-- [ ] P0のお題5問以上（Easy/Normal各1以上）で開始・終了・100点再現が可能。
+- [x] P0のお題5問以上（Easy/Normal各1以上）で開始・終了・100点再現が可能。（7問。Easy 5・Normal 2。全発話fixtureで100点。人の声での通しプレイは未）
 - [ ] 初回チュートリアルと結果PNG共有が機能し、共有物に正解・発話・秘密情報が含まれない。
 - [x] 音声コマンドで最低4種の図形を描画し、修正・Undoできる。（パーサー/reducerテスト。実音声は所有者が基本動作を手動確認）
 - [x] 途中認識結果では作品が変わらず、確定イベントのみ適用される。（reducer/アダプターテスト、実APIのpartial/finalでも確認）
@@ -58,5 +58,5 @@
 2026-11-28時点（TASK-001〜009完了。詳細は TASKS.md / HANDOFF.md）:
 - `frontend`: typecheck/build 成功、Vitest 186 passed（14ファイル）。`backend`: pytest 93 passed。`e2e`: Playwright 8 passed（Chrome・疑似マイク・fake AmiVoice）。`scripts/validate_specs.py` PASS。
 - 実API: 合成音声で認証・nolog接続・partial/final・終了・切断を確認。所有者が実マイクで基本プレイを確認。
-- 13.2の未完了: P0お題5問以上、チュートリアル・結果PNG共有、実機（iOS/Android/他ブラウザ）、実API10種類・時間切れ・明示終了、マイク使用インジケータ消灯の実機確認、Dockerとの HTTPS 配下WebSocket。
+- 13.2の未完了: チュートリアル・結果PNG共有・既定入力を音声にする、実機（iOS/Android/他ブラウザ）、実API10種類・時間切れ・明示終了、マイク使用インジケータ消灯の実機確認、Dockerとの HTTPS 配下WebSocket。P0お題は7問で再現テスト済み（TASK-014）。
 - 13.3/公開ゲート: 未実施（第三者プレイテスト、競合比較、記事、公開）。

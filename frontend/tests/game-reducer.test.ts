@@ -126,7 +126,22 @@ describe('REQ-SP-003 確定結果のみ適用', () => {
     expect(empty.transcripts).toEqual([]);
     const rejected = run([final(1, 'あいうえお')], toPlaying());
     expect(rejected.artwork.shapes).toHaveLength(0);
-    expect(rejected.notice).toEqual({ kind: 'error', text: '認識できませんでした' });
+    expect(rejected.notice?.kind).toBe('error');
+    expect(rejected.notice?.text).toContain('認識できませんでした');
+    expect(rejected.transcripts).toHaveLength(1);
+    expect(rejected.transcripts[0]).toMatchObject({
+      text: 'あいうえお',
+      status: 'rejected',
+      detail: '認識できませんでした',
+    });
+    expect(rejected.transcripts[0]?.tip).toBeTruthy();
+  });
+
+  it('成功した発話は applied としてログに残る', () => {
+    const s = run([final(1, '丸')], toPlaying());
+    expect(s.transcripts).toEqual([
+      { text: '丸', status: 'applied', detail: '追加しました' },
+    ]);
   });
 });
 

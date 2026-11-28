@@ -23,6 +23,16 @@ export type GameError = { kind: ErrorKind; message: string };
 
 export type Notice = { kind: 'success' | 'error' | 'info'; text: string };
 
+/** 確定発話1件の記録（学習・デバッグ用。作品の座標は含めない）。 */
+export type TranscriptEntry = {
+  text: string;
+  /** applied=作品に反映 / rejected=拒否 / finish=終了 / confirm=全消去確認中 / info=確認応答など */
+  status: 'applied' | 'rejected' | 'finish' | 'confirm' | 'info';
+  detail: string;
+  /** 拒否時の言い方ヒント */
+  tip?: string;
+};
+
 export type FinalizeReason = 'command' | 'button' | 'deadline';
 
 export type GameResult = {
@@ -44,7 +54,7 @@ export type GameState = {
   /** performance.now() 基準の描画期限(ms) */
   deadline: number | null;
   partialText: string;
-  transcripts: string[];
+  transcripts: TranscriptEntry[];
   notice: Notice | null;
   appliedSegmentIds: number[];
   /** 全消去の確認待ち。期限はperformance.now()基準。ゲームタイマーは止めない。 */

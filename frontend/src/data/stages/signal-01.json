@@ -1,0 +1,47 @@
+{
+  "id": "signal-01",
+  "title": "信号機",
+  "difficulty": "easy",
+  "shapes": [
+    {
+      "id": "s1",
+      "type": "circle",
+      "color": "red",
+      "x": 0.5,
+      "y": 0.2,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    },
+    {
+      "id": "s2",
+      "type": "circle",
+      "color": "yellow",
+      "x": 0.5,
+      "y": 0.38,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    },
+    {
+      "id": "s3",
+      "type": "circle",
+      "color": "green",
+      "x": 0.5,
+      "y": 0.56,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    },
+    {
+      "id": "s4",
+      "type": "line",
+      "color": "black",
+      "x": 0.5,
+      "y": 0.8,
+      "w": 0.3,
+      "h": 0.02,
+      "rotation": 90
+    }
+  ]
+}

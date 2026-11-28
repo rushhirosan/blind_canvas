@@ -1,0 +1,67 @@
+{
+  "id": "robot-01",
+  "title": "ロボットの顔",
+  "difficulty": "normal",
+  "shapes": [
+    {
+      "id": "s1",
+      "type": "rectangle",
+      "color": "gray",
+      "x": 0.5,
+      "y": 0.5,
+      "w": 0.6,
+      "h": 0.6,
+      "rotation": 0
+    },
+    {
+      "id": "s2",
+      "type": "circle",
+      "color": "blue",
+      "x": 0.2,
+      "y": 0.5,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    },
+    {
+      "id": "s3",
+      "type": "circle",
+      "color": "blue",
+      "x": 0.8,
+      "y": 0.5,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    },
+    {
+      "id": "s4",
+      "type": "circle",
+      "color": "red",
+      "x": 0.5,
+      "y": 0.2,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    },
+    {
+      "id": "s5",
+      "type": "rectangle",
+      "color": "black",
+      "x": 0.5,
+      "y": 0.8,
+      "w": 0.42,
+      "h": 0.21,
+      "rotation": 0
+    },
+    {
+      "id": "s6",
+      "type": "circle",
+      "color": "yellow",
+      "x": 0.5,
+      "y": 0.5,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    }
+  ]
+}

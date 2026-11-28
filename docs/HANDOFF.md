@@ -1,6 +1,8 @@
 # 引き継ぎ書（Claude Code → Cursor）
 
-作成: 2026-11-28 / 対象: TASK-001〜009 完了時点。正本は仕様（PRODUCT/SPEC/specs/*）とTASKS。本書は「いまの実装がどうなっているか」「何が未確認か」「次に何をするか」の要約で、仕様を変更するものではない。
+作成: 2026-11-28 / 対象: TASK-001〜009 完了時点。2026-11-28 に TASK-014（公開7問）を実装。正本は仕様（PRODUCT/SPEC/specs/*）とTASKS。本書は「いまの実装がどうなっているか」「何が未確認か」「次に何をするか」の要約で、仕様を変更するものではない。
+
+> **TASK-014**: ステージは7問（Easy 5・Normal 2）。既定は Normal / 60秒。変更は未コミット。次は TASK-015。
 
 > **Git状態**: 動作確認済みコードは所有者の指示（2026-11-28）でブランチ `feature/classic-voice-mvp` にローカルコミット済み（`frontend` / `backend` / `e2e` / `docs` の4コミット＋決定事項の反映コミット）。**pushはしていない**（AGENTS.md: pushは明示許可後）。コミット前にステージ内容へキー実値が無いことを検査済み（`.env` は未追跡）。
 
@@ -10,13 +12,13 @@
 
 **動くもの**: Classicモードが「テキスト入力（mock）」と「マイク音声（AmiVoice実API）」の両方で、Home → 設定 → 準備 → 描画 → 終了待ち → 採点 → 結果 → 再挑戦まで完結する。所有者が実マイクで「音声入力・図形描画・採点・結果表示」の基本動作を確認済み（2026-11-28）。
 
-**まだ無いもの（P0）**: ステージが1問のみ（要5問以上）、初回チュートリアル、結果PNG共有、競合比較/記事/デモ、Docker・CI・本番配信、実機（iOS/Android）確認、第三者プレイテスト、公開・応募。
+**まだ無いもの（P0）**: 初回チュートリアル、結果PNG共有、音声を既定入力にする、競合比較/記事/デモ、Docker・CI・本番配信、実機（iOS/Android）確認、第三者プレイテスト、公開・応募。ステージは7問まで実装済み（TASK-014）。
 
 ### 検証レベル（何をどこまで確認したか）
 
 | 領域 | 検証内容 | レベル |
 |---|---|---|
-| 描画・パーサー・reducer・採点・状態機械 | Vitest 186件（`frontend`）。実APIが返したfinal本文のパースを含む | 自動テスト済み |
+| 描画・パーサー・reducer・採点・状態機械・7ステージの100点再現 | Vitest 198件（`frontend`）。実APIが返したfinal本文のパースを含む | 自動テスト済み |
 | 画面（Classic全体・音声経路） | Playwright 8件（Chrome・疑似マイク・fake AmiVoice） | 自動E2E済み（Chromeのみ） |
 | 中継サーバ（契約・状態・制限・解放） | pytest 93件（fake上流＋localhost上の実ソケット） | 自動テスト済み |
 | AmiVoice実API（認証・nolog接続・partial/final・終了・切断） | `backend/tools/real_api_smoke.py` で合成音声（macOS `say`）を送信。約25秒分 | 実API確認済み（合成音声） |
@@ -63,7 +65,7 @@ frontend/
                                       interpreter.ts, deps.ts（GameDeps注入）, config.ts, types.ts
   src/features/speech/                types.ts(SpeechAdapter) mock.ts amivoice.ts microphone.ts factory.ts useSpeechProvider.ts
   src/app/                            App.tsx, screens/(Home Settings Ready Play Result Error), useNow.ts
-  src/data/stages/                    index.ts + house-01.json（現在1問）
+  src/data/stages/                    index.ts + 7問（house/signal/snowman/tree/flag/robot/rocket）
   tests/                              Vitest（fixtures/stages/<id>.commands.json = 推奨発話列、real-api-transcripts.json）
 backend/
   app/config.py                       設定読込・起動時検証（ConfigError）
@@ -89,7 +91,7 @@ e2e/                                  Playwright（classic.spec.ts, voice.spec.t
 
 | # | 仕様 | 実装 | 扱い |
 |---|---|---|---|
-| 1 | P0: ステージ5問以上（Easy/Normal各1以上）。初回はClassic/Normal/60秒 | house-01（Easy）の1問のみ。Normalのステージが無いため、既定は提供中の最初の難易度＝Easy(120秒) | **要対応**（TASK-014） |
+| 1 | P0: ステージ5問以上（Easy/Normal各1以上）。初回はClassic/Normal/60秒 | 7問（Easy 5・Normal 2）。既定は Normal / 60秒。チュートリアルで Easy の5図形を使う導線は未実装 | **ステージは対応済み**（TASK-014）。初回導線は TASK-015 |
 | 2 | P0: 初回チュートリアル（ルール・発話例・開始導線） | 未実装（Homeに短い説明のみ） | **要対応**（TASK-015） |
 | 3 | P0: 結果PNG共有（正解・発話を含めない） | 未実装 | **要対応**（TASK-015） |
 | 4 | UI S03 Ready に「マイク許可・音声送信の説明」 | 音声送信の説明と**同意チェックは設定画面(S02)**。Readyは説明文のみ。同意なしでは音声モードに進めない | **許容**（REQ-UI-003の「同意省略不可」は満たす。S03配置の可否は要確認） |
@@ -116,7 +118,7 @@ e2e/                                  Playwright（classic.spec.ts, voice.spec.t
 2. **締切**: コンテスト締切は2026-12-16（日本時間の時刻は提出前に再確認）。2026-11-28時点で残り約18日。P0未完了が多いので、P1（010/011/019）は着手しない。
 3. **人の声での認識の頑健性が未測定**。合成音声では「中央」が「順応/ジュノー」に誤認識された事例あり（人の声では基本動作を確認）。パーサーは辞書外の語を**推測せず拒否**する設計のため、誤認識＝「認識できませんでした」で言い直しになる。実プレイの失敗発話を集め、`frontend/tests/fixtures/real-api-transcripts.json` に追加する運用が有効。ユーザー辞書（`AMIVOICE_PROFILE_WORDS`）は効果未確認。
 4. **連続発話の拒否によるUX**: 「中央に赤い丸、その上に青い四角」のように1息で話すと `unsupported`。チュートリアルで「1回に1つ」を明示する（TASK-015）。複数命令対応はP1で仕様承認が必要。
-5. **ステージ1問のみ・Normal無し**（§4-1）。再現可能性（発話列で100点）を満たす設計制約がある（相対配置は直前の図形に接する、サイズは辞書値、回転なし）。
+5. **新ステージの実音声での自然さは未確認**（§4-1は7問まで対応済み）。再現は発話列で100点。制約は変わらない（相対配置は直前の図形に接する、サイズは辞書値、回転なし）。人の声での通しは所有者の実プレイ。
 6. **本番配信が未整備**（Docker・静的配信・HTTPS・Fly.io WebSocket・本番Origin・X-Forwarded-For）。マイクはHTTPS必須（localhost除く）。
 7. **実機互換が未確認**（iOS Safari/Android Chrome）。AudioWorkletとユーザー操作後の`AudioContext`再開、マイク許可の挙動は特に要確認。
 8. **マイクtrack終了の未検知**（§4-8）、**再試行導線なし**（§4-7）、**Ready中のマイク使用中表示**（§4-5）。
@@ -133,7 +135,7 @@ e2e/                                  Playwright（classic.spec.ts, voice.spec.t
 
 | 順 | タスク | 内容と最初の一手 | 完了の目安（AC） |
 |---|---|---|---|
-| 1 | **TASK-014** P0の5問以上・全再現テスト | `data/stages/` に4問以上追加（Normal1問以上必須）。各ステージに `tests/fixtures/stages/<id>.commands.json` を必ず作る（無いと `stages.test.ts` が失敗する設計）。お題は「相対配置は直前の図形に接する」「サイズ辞書値」「回転なし」の範囲で設計し、`validateStage` と再現テスト（100点）を通す。案: 信号機・雪だるま・木と太陽・旗（Easy）、ロボットの顔・ロケット（Normal）。追加後に**所有者が実音声で数問遊んで発話列の自然さを確認** | AC-ST-001-01, AC-ST-002-01（全ステージ） |
+| 1 | **TASK-014** P0の5問以上・全再現テスト | **DONE**（2026-11-28）。7問。実音声での自然さ確認は未 | AC-ST-001-01, AC-ST-002-01 |
 | 2 | **TASK-015** 初回チュートリアル・結果PNG共有・音声を既定入力に | **音声を既定入力にする（ADR-010）**: サーバが`amivoice`のとき入力方法の初期値を音声にし、音声非対応のときだけテキスト（練習・開発用と明示）。Ready中を含め開始前に音声を送信しない挙動（AC-SP-002-02）を回帰させない。チュートリアル（ルール・発話例・「1回に1つ」・対応コマンド（描画/修正/終了））と初回導線（Classic/Normal/60秒）。音声送信同意は省略不可（現在は設定画面）。結果PNGは端末内でCanvas生成（作品・スコア・ゲーム名・モード・お題名のみ。**正解画像・発話・個人情報・キーを含めない**）。Web Share APIは対応時のみ、未対応/失敗時は保存案内。不完全結果は共有不可。結果画面にタイム表示（§4-10）も | AC-UI-003-01, AC-UI-004-01 |
 | 3 | **TASK-017**（並行可）競合比較・審査観点・記事草稿・実音声デモ | `docs/EVIDENCE.md` に競合/類似記事の比較を記録。記事は再現性（手順・コード断片）と技術的知見（逐次処理・確定結果のみ反映・型付きコマンド・Hungarian採点・実API遅延/失敗例）を軸に。実音声デモ（30〜60秒）と、ACCEPTANCEの「実APIで10種類の発話・時間切れ・明示終了」確認は**所有者の実プレイ**が必要（実API追加試験は再許可） | AC-CT-001, AC-CT-003 |
 | 4 | **TASK-012** 障害・モバイル・セキュリティ・CI | 再試行導線、マイクtrack終了の検知、Dockerfile＋FastAPIでの静的配信、X-Forwarded-For設定、HTTPS配下のWebSocket確認、iOS/Android実機、GitHub Actions（frontend/backend/e2e。E2EはChromiumの導入が必要）、使用量監視手順。公開は所有者承認後 | REQ-GM-004, REQ-SEC-001〜003, REQ-UI-001 |
@@ -162,6 +164,6 @@ e2e/                                  Playwright（classic.spec.ts, voice.spec.t
 
 1. `AGENTS.md` → `docs/PRODUCT.md` → `docs/SPEC.md` → `docs/TASKS.md` → 本書の順に読む。`.claude/skills/review-spec` に従い、実態との差異を確認してから着手する。
 2. `git status` / `git log --oneline` で、ブランチ `feature/classic-voice-mvp` のコミット済み状態から始まることを確認する（pushは未実施。以降のコミットは所有者の方針に従う）。
-3. §2のコマンドで全テストを実行し、現状（186/93/8 passed）が再現することを確認する。
-4. TASK-014から着手（§6）。各タスク終了時にTASKSへ「状態・変更ファイル・AC・実行コマンドと結果・未検証事項」を追記する（テンプレートはTASKS末尾）。
+3. §2のコマンドで全テストを実行する。TASK-014時点の frontend は 198 passed、E2E は 8 passed。backend は 93 passed（TASK-014では未変更）。
+4. TASK-015から着手（§6）。各タスク終了時にTASKSへ「状態・変更ファイル・AC・実行コマンドと結果・未検証事項」を追記する（テンプレートはTASKS末尾）。
 5. 禁止事項（AGENTS.md）: 仕様の独断変更、無関係なリファクタ、画像生成AI/LLM APIの追加、対象画像によるコマンド補完、秘密情報の表示・コミット、未許可の実API呼び出し、テストの弱体化。ファイル削除・公開・課金・pushは明示許可。

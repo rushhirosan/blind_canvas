@@ -1,12 +1,23 @@
 import { emptyArtwork } from '../../domain/artwork';
 import { parseConfirmation } from '../../domain/commands/parser';
+import { coachRejectedCommand } from './coach';
 import type {
   FinalizeReason,
   GameAction,
   GameDeps,
   GamePhase,
   GameState,
+  TranscriptEntry,
 } from './types';
+
+const MAX_TRANSCRIPTS = 30;
+/** 全消去の確認を待つ時間（REQ-CM-004）。 */
+export const CLEAR_CONFIRM_MS = 5000;
+
+const pushTranscript = (state: GameState, entry: TranscriptEntry): GameState => ({
+  ...state,
+  transcripts: [...state.transcripts, entry].slice(-MAX_TRANSCRIPTS),
+});
 
 export const initialGameState: GameState = {
   phase: 'IDLE',
@@ -25,10 +36,6 @@ export const initialGameState: GameState = {
   result: null,
   error: null,
 };
-
-const MAX_TRANSCRIPTS = 30;
-/** 全消去の確認を待つ時間（REQ-CM-004）。 */
-export const CLEAR_CONFIRM_MS = 5000;
 
 export const isActivePhase = (phase: GamePhase): boolean =>
   phase === 'PREPARING' ||
@@ -154,47 +161,58 @@ export function createGameReducer(deps: GameDeps) {
           appliedSegmentIds: [...synced.appliedSegmentIds, action.segmentId],
         };
         if (text === '') return base; // 空文字は無視
-        const withLog: GameState = {
-          ...base,
-          transcripts: [...base.transcripts, text].slice(-MAX_TRANSCRIPTS),
-        };
         // 全消去の確認中は「はい」「いいえ」だけを受理する。
-        if (withLog.pendingClear) {
+        if (base.pendingClear) {
           const answer = parseConfirmation(text);
           if (answer === null) {
+            const detail = '全部消しますか？ 「はい」か「いいえ」で答えてください';
             return {
-              ...withLog,
-              notice: { kind: 'info', text: '全部消しますか？ 「はい」か「いいえ」で答えてください' },
+              ...pushTranscript(base, { text, status: 'info', detail }),
+              notice: { kind: 'info', text: detail },
             };
           }
-          return answerClear(withLog, answer === 'yes');
+          const cleared = answerClear(base, answer === 'yes');
+          return pushTranscript(cleared, {
+            text,
+            status: 'info',
+            detail: answer === 'yes' ? '全消去を実行' : '全消去をキャンセル',
+          });
         }
-        const outcome = deps.interpret(withLog.artwork, text);
+        const outcome = deps.interpret(base.artwork, text);
         if (outcome.kind === 'confirm_clear') {
-          if (withLog.phase !== 'PLAYING') return withLog; // 終了待ち中は新たな確認を始めない
+          if (base.phase !== 'PLAYING') return base; // 終了待ち中は新たな確認を始めない
+          const detail = '全部消しますか？ 「はい」か「いいえ」で答えてください';
           return {
-            ...withLog,
+            ...pushTranscript(base, { text, status: 'confirm', detail }),
             pendingClear: { until: action.now + CLEAR_CONFIRM_MS },
-            notice: { kind: 'info', text: '全部消しますか？ 「はい」か「いいえ」で答えてください' },
+            notice: { kind: 'info', text: detail },
           };
         }
         if (outcome.kind === 'applied') {
           return {
-            ...withLog,
+            ...pushTranscript(base, { text, status: 'applied', detail: outcome.message }),
             artwork: outcome.artwork,
             notice: { kind: 'success', text: outcome.message },
           };
         }
         if (outcome.kind === 'finish') {
-          if (withLog.phase === 'PLAYING') {
+          if (base.phase === 'PLAYING') {
             return {
-              ...beginFinalizing(withLog, 'command'),
+              ...beginFinalizing(
+                pushTranscript(base, { text, status: 'finish', detail: '終了コマンド' }),
+                'command',
+              ),
               notice: { kind: 'info', text: '終了します。最後の認識結果を待っています' },
             };
           }
-          return withLog;
+          return base;
         }
-        return { ...withLog, notice: { kind: 'error', text: outcome.message } };
+        const tip = coachRejectedCommand(text, outcome.message);
+        const noticeText = `${outcome.message} — ${tip}`;
+        return {
+          ...pushTranscript(base, { text, status: 'rejected', detail: outcome.message, tip }),
+          notice: { kind: 'error', text: noticeText },
+        };
       }
 
       case 'TICK':

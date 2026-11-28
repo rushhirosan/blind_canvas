@@ -63,7 +63,47 @@ fieldset { border: 1px solid #c9ced6; border-radius: 8px; }
 .text-input { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
 .text-input label { flex-basis: 100%; }
 .text-input input { flex: 1; min-width: 12rem; padding: 0.6rem; font: inherit; min-height: 44px; }
-.transcripts { color: #444; padding-left: 1.25rem; }
+.command-coach {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid #c9ced6;
+  border-radius: 8px;
+  background: #f7f8fa;
+  color: #333;
+}
+.command-coach h3 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+.command-coach ul { margin: 0; padding-left: 1.25rem; }
+.command-coach li { margin: 0.2rem 0; font-size: 0.9rem; }
+.transcripts {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.transcript {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #dde1e7;
+  background: #fff;
+  color: #333;
+}
+.transcript-applied { border-color: #9dccad; background: #f2faf5; }
+.transcript-rejected { border-color: #e3b4b0; background: #fdf6f5; }
+.transcript-status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+.transcript-applied .transcript-status { color: #1d6b3a; }
+.transcript-rejected .transcript-status { color: #b3261e; }
+.transcript-text { font-weight: 600; }
+.transcript-detail { font-size: 0.9rem; color: #444; }
+.transcript-tip { font-size: 0.85rem; color: #555; }
 .score { font-size: 1.25rem; }
 .score-value { font-size: 3rem; font-weight: 800; }
 
