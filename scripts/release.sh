@@ -203,7 +203,8 @@ STEP=$((STEP + 1))
 
 echo "==> ${STEP}/${TOTAL} validate_specs.py"
 STEP=$((STEP + 1))
-python3 scripts/validate_specs.py
+# jsonschema / PyYAML は backend の dev 依存。venv があればそれを使う。
+"$(backend_python)" scripts/validate_specs.py
 
 if [[ "$DO_E2E" == true ]]; then
   echo "==> ${STEP}/${TOTAL} Playwright E2E"

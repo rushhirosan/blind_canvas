@@ -1,4 +1,10 @@
-import { MOVE_NORMAL, MOVE_SMALL, type Direction, type PositionName } from '../drawing/dictionary';
+import {
+  MOVE_NORMAL,
+  MOVE_SMALL,
+  type Direction,
+  type PositionName,
+  type SizePreset,
+} from '../drawing/dictionary';
 import type { Color, ShapeType } from '../drawing/types';
 import {
   FINISH_PHRASES,
@@ -170,6 +176,13 @@ export function parseCommand(input: string): ParseResult {
 
   // 追加
   if (littles.length > 0) return fail('unsupported', UNKNOWN);
+
+  // 名前付き相対: 「（大きさ?）（色?）（図形）の（上|下|左|右）に（大きさ?）（色）（図形）」
+  if (shapes.length === 2) {
+    const named = parseNamedRelativeAdd(tokens);
+    if (named) return named;
+    return fail('unsupported', '図形は1つずつ指示してください');
+  }
   if (shapes.length > 1) return fail('unsupported', '図形は1つずつ指示してください');
   if (colors.length > 1) return fail('unsupported', '色は1つだけ指定してください');
   const sizes = ofKind(tokens, 'size');
@@ -225,6 +238,82 @@ export function parseCommand(input: string): ParseResult {
       color,
       placement,
       size: sizes[0]?.size ?? 'm',
+      ...(aspect ? { aspect } : {}),
+    },
+    omitted,
+  );
+}
+
+/**
+ * 「ベージュの四角の下にオレンジの三角」形式。該当しなければ null（呼び出し側が通常の複数図形拒否へ）。
+ * 構文エラーだけ返し、対象の一意性は apply 側。
+ */
+function parseNamedRelativeAdd(tokens: Token[]): ParseResult | null {
+  if (tokens.some((t) => t.kind === 'last' || t.kind === 'center' || t.kind === 'corner' || t.kind === 'op')) {
+    return null;
+  }
+  const shapeIdxs: number[] = [];
+  const dirIdxs: number[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i]!.kind === 'shape') shapeIdxs.push(i);
+    if (tokens[i]!.kind === 'dir') dirIdxs.push(i);
+  }
+  if (shapeIdxs.length !== 2 || dirIdxs.length !== 1) return null;
+  const dirIndex = dirIdxs[0]!;
+  const leftShapeIndex = shapeIdxs[0]!;
+  const rightShapeIndex = shapeIdxs[1]!;
+  if (!(leftShapeIndex < dirIndex && dirIndex < rightShapeIndex)) return null;
+
+  const left = tokens.slice(0, dirIndex);
+  const right = tokens.slice(dirIndex + 1);
+  const direction = (tokens[dirIndex] as Extract<Token, { kind: 'dir' }>).dir;
+
+  if (ofKind(left, 'dir').length > 0 || ofKind(right, 'dir').length > 0) return null;
+  if (ofKind(left, 'aspect').length > 0) {
+    return fail('unsupported', '基準の図形には縦長・横長を付けず、「ベージュの四角の下に…」のように言ってください');
+  }
+  if (ofKind(left, 'shape').length !== 1 || ofKind(right, 'shape').length !== 1) return null;
+
+  const leftColors = ofKind(left, 'color');
+  const leftSizes = ofKind(left, 'size');
+  const rightColors = ofKind(right, 'color');
+  const rightSizes = ofKind(right, 'size');
+  const rightAspects = ofKind(right, 'aspect');
+  if (leftColors.length > 1 || rightColors.length > 1) {
+    return fail('unsupported', '色は1つだけ指定してください');
+  }
+  if (leftSizes.length > 1 || rightSizes.length > 1 || rightAspects.length > 1) {
+    return fail('unsupported', '大きさ・形の指定は1つだけにしてください');
+  }
+
+  const anchorShape = ofKind(left, 'shape')[0]!;
+  const addShape = ofKind(right, 'shape')[0]!;
+  if (anchorShape.type === 'any' || addShape.type === 'any') {
+    return fail('missing_field', '図形の種類を指定してください（丸・四角・三角形・線）');
+  }
+  const addColor = rightColors[0]?.color;
+  if (!addColor) return fail('missing_field', '色を指定してください（例: 赤い丸）');
+  const aspect = rightAspects[0]?.aspect;
+  if (addShape.square && aspect) return fail('unsupported', '正方形には縦長・横長を指定できません');
+  if (addShape.type === 'circle' && aspect) return fail('unsupported', '丸には縦長・横長を指定できません');
+
+  const anchor: TargetRef = {
+    last: false,
+    type: anchorShape.type,
+    ...(leftColors[0] ? { color: leftColors[0].color } : {}),
+    ...(leftSizes[0] ? { size: leftSizes[0].size } : {}),
+  };
+  const omitted: OmittedField[] = [];
+  const size: SizePreset = rightSizes[0]?.size ?? 'm';
+  if (rightSizes.length === 0) omitted.push('size');
+
+  return success(
+    {
+      kind: 'add',
+      type: addShape.type,
+      color: addColor,
+      placement: { kind: 'relative', direction, anchor },
+      size,
       ...(aspect ? { aspect } : {}),
     },
     omitted,

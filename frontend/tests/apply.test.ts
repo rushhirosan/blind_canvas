@@ -125,6 +125,33 @@ describe('REQ-CM-002 / REQ-DR-002 対象解決と配置', () => {
     expect(art.shapes[2]).toMatchObject({ x: 0.74, y: 0.2 });
   });
 
+  it('名前付き相対は指定した図形を基準にし、直前以外にも置ける', () => {
+    const art = play([
+      '中央にベージュの四角',
+      '右に青い丸',
+      'ベージュの四角の下にオレンジの三角',
+    ]);
+    expect(art.shapes).toHaveLength(3);
+    expect(art.shapes[2]).toMatchObject({ type: 'triangle', color: 'orange', x: 0.5 });
+    expect(art.shapes[2]!.y).toBeGreaterThan(art.shapes[0]!.y);
+  });
+
+  it('名前付き相対で基準が複数なら曖昧として拒否する', () => {
+    const art = play(['左に赤い四角', '右に赤い四角']);
+    expect(apply(art, '赤い四角の上に青い丸')).toMatchObject({
+      ok: false,
+      error: { code: 'ambiguous_target' },
+    });
+  });
+
+  it('名前付き相対で大きさ指定の基準が無いときは拒否する', () => {
+    const art = play(['中央にベージュの四角']); // 普通サイズ
+    expect(apply(art, '小さい四角の上に赤い丸')).toMatchObject({
+      ok: false,
+      error: { code: 'no_target' },
+    });
+  });
+
   it('相対配置が収まらないと拒否し、暗黙にずらさない', () => {
     const art = play(['上に赤い四角']);
     expect(apply(art, 'その上に青い四角')).toMatchObject({ ok: false, error: { code: 'out_of_bounds' } });

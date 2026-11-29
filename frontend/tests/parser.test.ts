@@ -38,6 +38,49 @@ describe('REQ-CM-001 追加', () => {
     ['右上に水色の丸です。', add({ color: 'skyblue', placement: { kind: 'absolute', position: 'top-right' } })],
     ['左に黒い棒があります', add({ type: 'line', color: 'black', placement: { kind: 'absolute', position: 'left' } })],
     ['左に黒い縦の棒', add({ type: 'line', color: 'black', placement: { kind: 'absolute', position: 'left' }, aspect: 'tall' })],
+    // AmiVoiceがひらがな・「色」「広い」「小さめ」で返す場合
+    ['ちいさい赤い丸', add({ color: 'red', size: 's' })],
+    ['おおきな青い四角', add({ type: 'rectangle', color: 'blue', size: 'l' })],
+    ['真ん中に小さめの黄色い丸', add({ color: 'yellow', size: 's' })],
+    ['ベージュの色の四角', add({ type: 'rectangle', color: 'beige' })],
+    ['広いベージュの四角', add({ type: 'rectangle', color: 'beige', aspect: 'wide' })],
+    // 名前付き相対（基準図形＋向き＋新しい図形。大きさも可）
+    [
+      'ベージュの四角の下にオレンジの三角',
+      add({
+        type: 'triangle',
+        color: 'orange',
+        placement: {
+          kind: 'relative',
+          direction: 'down',
+          anchor: { last: false, type: 'rectangle', color: 'beige' },
+        },
+      }),
+    ],
+    [
+      '小さい四角の上に大きい赤い丸',
+      add({
+        color: 'red',
+        size: 'l',
+        placement: {
+          kind: 'relative',
+          direction: 'up',
+          anchor: { last: false, type: 'rectangle', size: 's' },
+        },
+      }),
+    ],
+    [
+      'ベージュの色の四角の下にオレンジの三角がある。',
+      add({
+        type: 'triangle',
+        color: 'orange',
+        placement: {
+          kind: 'relative',
+          direction: 'down',
+          anchor: { last: false, type: 'rectangle', color: 'beige' },
+        },
+      }),
+    ],
   ])('%s', (text, expected) => {
     expect(parsed(text).command).toEqual(expected);
   });
@@ -74,6 +117,7 @@ describe('REQ-CM-001 編集・終了・Undo', () => {
     ['赤い丸を下へ', { kind: 'move', target: { last: false, type: 'circle', color: 'red' }, dx: 0, dy: 0.15 }],
     ['最後の丸を少し小さくして', { kind: 'resize', target: { last: true, type: 'circle' }, factor: 0.8 }],
     ['最後の図形を大きくして', { kind: 'resize', target: { last: true }, factor: 1.5 }],
+    ['最後の図形をちいさくして', { kind: 'resize', target: { last: true }, factor: 1 / 1.5 }],
     ['最後の図形を青に変えて', { kind: 'recolor', target: { last: true }, color: 'blue' }],
     ['赤い丸を青に変えて', { kind: 'recolor', target: { last: false, type: 'circle', color: 'red' }, color: 'blue' }],
     ['最後の図形を消して', { kind: 'delete', target: { last: true } }],

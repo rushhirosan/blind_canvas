@@ -1,5 +1,5 @@
 import type { Artwork } from '../artwork';
-import { LIMITS } from '../drawing/dictionary';
+import { LIMITS, SIZE_BASE, type SizePreset } from '../drawing/dictionary';
 import { resolveDimensions } from '../drawing/dimensions';
 import { clampCenter, round6 } from '../drawing/geometry';
 import { placeAbsolute, placeRelative } from '../drawing/placement';
@@ -23,9 +23,29 @@ export type ApplyOutcome = { artwork: Artwork; message: string };
 
 const label = (s: Pick<Shape, 'color' | 'type'>): string => `${COLOR_ADJ[s.color]}${SHAPE_JA[s.type]}`;
 
+const SIZE_PRESETS: readonly SizePreset[] = ['xs', 's', 'm', 'l', 'xl'];
+
+/** 現在の寸法から最も近いサイズプリセットを推定する（横長・縦長は幾何平均で普通の辺に戻す）。 */
+export function estimateSizePreset(shape: Shape): SizePreset {
+  const measure = shape.type === 'line' ? shape.w : Math.sqrt(Math.max(shape.w, 1e-9) * Math.max(shape.h, 1e-9));
+  let best: SizePreset = 'm';
+  let bestDist = Infinity;
+  for (const preset of SIZE_PRESETS) {
+    const dist = Math.abs(measure - SIZE_BASE[preset]);
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = preset;
+    }
+  }
+  return best;
+}
+
 function resolveTarget(shapes: readonly Shape[], target: TargetRef): Result<Shape, ApplyError> {
   const candidates = shapes.filter(
-    (s) => (!target.type || s.type === target.type) && (!target.color || s.color === target.color),
+    (s) =>
+      (!target.type || s.type === target.type) &&
+      (!target.color || s.color === target.color) &&
+      (!target.size || estimateSizePreset(s) === target.size),
   );
   if (candidates.length === 0) {
     return err({ code: 'no_target', message: '対象の図形が見つかりません' });
@@ -85,11 +105,13 @@ export function applyCommand(artwork: Artwork, command: EditCommand): Result<App
       if (command.placement.kind === 'absolute') {
         point = placeAbsolute(dims.value, command.placement.position);
       } else {
-        const placed = placeRelative(
-          dims.value,
-          artwork.shapes[artwork.shapes.length - 1],
-          command.placement.direction,
-        );
+        let reference = artwork.shapes[artwork.shapes.length - 1];
+        if (command.placement.anchor) {
+          const anchored = resolveTarget(artwork.shapes, command.placement.anchor);
+          if (!anchored.ok) return err(anchored.error);
+          reference = anchored.value;
+        }
+        const placed = placeRelative(dims.value, reference, command.placement.direction);
         if (!placed.ok) return err(placed.error);
         point = placed.value;
       }

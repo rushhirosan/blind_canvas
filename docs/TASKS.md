@@ -182,6 +182,18 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 - 変更: `backend/app/services/{amivoice,relay}.py`、`config.py`、`.env.example`、関連テスト。
 - 検証: `cd backend && python -m pytest` 101 passed。実マイク体感は NOT_RUN（uvicorn 再起動後に所有者確認）。
 
+### 大きさひらがな・説明口調の拒否緩和（2026-11-30、実マイク）
+- 症状: 「ちいさい」等で大きさ指定が効かない／「ベージュの色の四角の広い上に木を…」が認識不可。
+- 原因: サイズ同義語が漢字中心、単独の「色」「広い」が未知語。「〜の上に」は「その上に」のみ（仕様）。「木」は図形ではない。
+- 対応: ひらがな・小さめ/大きめ・広い/色(ignore)を辞書追加。coach を相対指定・木・対象なし拡縮向けに改善。COMMANDS 同義語を更新。
+- 変更: `frontend/src/domain/commands/lexicon.ts`、`features/game/coach.ts`、`docs/specs/COMMANDS.md`、関連テスト。
+- 検証: `npm run typecheck` 成功 / `npm test` 220 passed。実マイク再プレイは NOT_RUN。
+
+### 名前付き相対配置（大きさ付き）（2026-11-30、所有者要望）
+- 要件: REQ-CM-001 / REQ-DR-002 の拡張。1命令のまま「ベージュの四角の下にオレンジの三角」「小さい四角の上に大きい赤い丸」を受理。候補0/複数は推測せず拒否。
+- 変更: `commands/{types,parser,apply}.ts`、`coach.ts`、`docs/specs/COMMANDS.md`、parser/apply/coach テスト。
+- 検証: `npm run typecheck` 成功 / `npm test` 226 passed。実マイクは NOT_RUN（フロント再読込後）。
+
 ### `/release` コマンド（2026-11-29）
 - 追加: `.cursor/commands/release.md`、`scripts/release.sh`（他リポと同型。チェック→任意 commit/push。`--deploy` は TASK-012 まで BLOCKED）
 - 検証: `./scripts/release.sh` → frontend 210 / backend 93 / validate_specs PASS / secret scan OK。未コミット（説明口調対応とまとめて ship 可）。

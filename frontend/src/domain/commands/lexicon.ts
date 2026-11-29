@@ -59,21 +59,28 @@ const colors: [Color, string[]][] = [
 ];
 for (const [color, surfaces] of colors) add(surfaces, { kind: 'color', color });
 
-add(['とても小さい', 'とても小さな'], { kind: 'size', size: 'xs' });
-add(['小さい', '小さな'], { kind: 'size', size: 's' });
+// 漢字に加え、AmiVoiceがひらがなで返すことが多い表記も受理する。
+add(['とても小さい', 'とても小さな', 'とてもちいさい', 'とてもちいさな'], { kind: 'size', size: 'xs' });
+add(['小さい', '小さな', 'ちいさい', 'ちいさな', '小さめ', 'ちいさめ'], { kind: 'size', size: 's' });
 add(['普通', '標準'], { kind: 'size', size: 'm' });
-add(['大きい', '大きな'], { kind: 'size', size: 'l' });
-add(['とても大きい', 'とても大きな'], { kind: 'size', size: 'xl' });
+add(['大きい', '大きな', 'おおきい', 'おおきな', '大きめ', 'おおきめ'], { kind: 'size', size: 'l' });
+add(['とても大きい', 'とても大きな', 'とてもおおきい', 'とてもおおきな'], { kind: 'size', size: 'xl' });
 
-add(['横長', '横'], { kind: 'aspect', aspect: 'wide' });
+add(['横長', '横', '広い', 'ひろい'], { kind: 'aspect', aspect: 'wide' });
 add(['縦長', '縦'], { kind: 'aspect', aspect: 'tall' });
 
 add(['最後の', '最後', '直前の', 'さっきの', 'その'], { kind: 'last' });
 add(['少し', 'ちょっと'], { kind: 'little' });
-add(['少し大きく', 'ちょっと大きく'], { kind: 'resize', factor: SCALE_SMALL_UP });
-add(['少し小さく', 'ちょっと小さく'], { kind: 'resize', factor: SCALE_SMALL_DOWN });
-add(['大きく'], { kind: 'resize', factor: SCALE_UP });
-add(['小さく'], { kind: 'resize', factor: SCALE_DOWN });
+add(['少し大きく', 'ちょっと大きく', '少しおおきく', 'ちょっとおおきく'], {
+  kind: 'resize',
+  factor: SCALE_SMALL_UP,
+});
+add(['少し小さく', 'ちょっと小さく', '少しちいさく', 'ちょっとちいさく'], {
+  kind: 'resize',
+  factor: SCALE_SMALL_DOWN,
+});
+add(['大きく', 'おおきく'], { kind: 'resize', factor: SCALE_UP });
+add(['小さく', 'ちいさく'], { kind: 'resize', factor: SCALE_DOWN });
 
 add(['描いて', '描く', '書いて', '追加', '置いて', '作って'], { kind: 'op', op: 'add' });
 add(['移動', '動かして', '動かす', 'ずらして', 'ずらす'], { kind: 'op', op: 'move' });
@@ -90,6 +97,8 @@ add(
     'ください', '下さい', 'お願いします', 'お願い', 'です', 'だよ', 'だ', 'して', 'に', 'を', 'の', 'で', 'は', 'が',
     'も', 'ね', 'よ', 'えーと', 'えっと', 'ええと', 'あのー', 'あの', 'えー', 'うーん', 'じゃあ', 'まず',
     '次に', 'それから', 'あります', 'ありますよ', 'あるよ', 'ある',
+    // 「ベージュの色の四角」など説明口調で色名のあとに付く語。色トークン自体は別エントリ。
+    '色',
   ],
   { kind: 'ignore' },
 );
