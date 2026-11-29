@@ -1,7 +1,7 @@
 """AmiVoice WebSocket の上流プロトコル（s / p / e コマンドと U / A イベント）。
 
 公式仕様（参照日 2026-11-28、docs.amivoice.com の WebSocket インタフェース）:
-- 開始 `s LSB16K -a-general resultUpdatedInterval=1000 segmenterProperties="postTime=1500"`。成功は `s`、失敗は `s <message>`。
+- 開始 `s LSB16K -a-general resultUpdatedInterval=1000 segmenterProperties="postTime=2500"`。成功は `s`、失敗は `s <message>`。
   （postTime 既定550msだとコマンド途中の間で確定しやすい。公式 VAD の調整。参照日 2026-11-29）
 - 音声はバイナリフレーム `0x70('p') + PCM`。成功時の応答はなく、失敗時のみ `p <message>`。
 - 終了 `e`。残りのイベントを返した後に `e`（失敗時は `e <message>`）が届く。
@@ -80,18 +80,22 @@ def _split(frame: str) -> tuple[str, str]:
     return head, rest
 
 
-# ゲームのコマンド語彙。実音声で「中央」が「順応」などに誤認識されたため、セッション限定の単語登録
-# （profileWords、「表記 よみ|表記 よみ」）で認識を補助する。お題の内容は含めない（語彙は固定）。
+# ゲームのコマンド語彙。実音声で「中央」が「順応」、「丸」が「塩」などに誤認識されたため、
+# セッション限定の単語登録（profileWords、「表記 よみ|表記 よみ」）で認識を補助する。
+# お題の内容は含めない（語彙は固定）。
 DEFAULT_PROFILE_WORDS = (
     "中央 ちゅうおう|真ん中 まんなか|左上 ひだりうえ|右上 みぎうえ|左下 ひだりした|右下 みぎした|"
-    "三角形 さんかくけい|四角形 しかくけい|長方形 ちょうほうけい|正方形 せいほうけい|"
-    "直線 ちょくせん|水色 みずいろ|完成 かんせい"
+    "右隣 みぎどなり|左隣 ひだりどなり|"
+    "丸 まる|円 えん|四角 しかく|三角形 さんかくけい|四角形 しかくけい|"
+    "長方形 ちょうほうけい|正方形 せいほうけい|直線 ちょくせん|"
+    "灰色 はいいろ|グレー ぐれー|水色 みずいろ|ベージュ べーじゅ|オレンジ おれんじ|"
+    "描いて かいて|書いて かいて|大きく おおきく|小さく ちいさく|完成 かんせい"
 )
 
 # 公式 segmenterProperties（参照日 2026-11-29、docs.amivoice.com request-parameters）。
 # 既定 postTime=550ms だと、コマンドを考えながらの短い間で発話が確定し「真ん中に」だけで拒否される。
-# Blind Canvas は「位置＋色＋図形」を1発話で言い切るゲームのため、終了待ちを延ばす。
-DEFAULT_SEGMENTER_PROPERTIES = "postTime=1500"
+# Blind Canvas は「位置＋色＋図形」を1発話で言い切るゲームのため、終了待ちを延ばす（2.5秒）。
+DEFAULT_SEGMENTER_PROPERTIES = "postTime=2500"
 
 _FORBIDDEN_IN_QUOTED_PARAM = re.compile(r'[\x00-\x1f\x7f"]')
 _SEGMENTER_TOKEN = re.compile(r"^[A-Za-z][A-Za-z0-9_]*=[^\s\"]+$")

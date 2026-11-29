@@ -147,11 +147,13 @@ def test_start_command_includes_default_segmenter_and_optional_profile_words():
 def test_default_profile_words_are_valid_and_do_not_contain_stage_content():
     validate_profile_words(DEFAULT_PROFILE_WORDS)
     assert "中央 ちゅうおう" in DEFAULT_PROFILE_WORDS
+    assert "丸 まる" in DEFAULT_PROFILE_WORDS
+    assert "灰色 はいいろ" in DEFAULT_PROFILE_WORDS
     assert "家" not in DEFAULT_PROFILE_WORDS  # お題の内容は含めない
 
 
 def test_default_segmenter_properties_are_valid():
-    assert validate_segmenter_properties(DEFAULT_SEGMENTER_PROPERTIES) == "postTime=1500"
+    assert validate_segmenter_properties(DEFAULT_SEGMENTER_PROPERTIES) == "postTime=2500"
 
 
 @pytest.mark.parametrize(

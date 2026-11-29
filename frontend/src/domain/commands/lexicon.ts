@@ -6,7 +6,7 @@ export type Token =
   | { kind: 'center' }
   | { kind: 'corner'; position: PositionName }
   | { kind: 'dir'; dir: Direction }
-  | { kind: 'shape'; type: ShapeType | 'any'; square?: boolean }
+  | { kind: 'shape'; type: ShapeType | 'any'; square?: boolean; defaultAspect?: Aspect }
   | { kind: 'color'; color: Color }
   | { kind: 'size'; size: SizePreset }
   | { kind: 'aspect'; aspect: Aspect }
@@ -29,15 +29,22 @@ add(['左上'], { kind: 'corner', position: 'top-left' });
 add(['右上'], { kind: 'corner', position: 'top-right' });
 add(['左下'], { kind: 'corner', position: 'bottom-left' });
 add(['右下'], { kind: 'corner', position: 'bottom-right' });
+// 「右隣/左隣」は口语の相対・絶対位置。「隣」単独は左右が曖昧なので登録しない。
+add(['左隣', 'ひだりどなり'], { kind: 'dir', dir: 'left' });
+add(['右隣', 'みぎどなり'], { kind: 'dir', dir: 'right' });
 add(['左'], { kind: 'dir', dir: 'left' });
 add(['右'], { kind: 'dir', dir: 'right' });
 add(['上', '上部'], { kind: 'dir', dir: 'up' });
 add(['下', '下部'], { kind: 'dir', dir: 'down' });
 
-add(['丸', '円', 'まる'], { kind: 'shape', type: 'circle' });
-add(['四角形', '四角い', '四角', '長方形'], { kind: 'shape', type: 'rectangle' });
+// 「塩」は「丸」の同音誤認識（AmiVoice実発話）。ゲーム語彙外のため図形として受理する。
+add(['丸', '円', 'まる', '塩'], { kind: 'shape', type: 'circle' });
+// 「資格」「しかく」は「四角」の同音誤認識。四角形は長い表記を先に登録する。
+add(['四角形', '四角い', '四角', '資格', 'しかく'], { kind: 'shape', type: 'rectangle' });
+// 「長方形」は口语上横長を含むため、明示の縦長・横長が無ければ横長にする。
+add(['長方形'], { kind: 'shape', type: 'rectangle', defaultAspect: 'wide' });
 add(['正方形'], { kind: 'shape', type: 'rectangle', square: true });
-add(['三角形', '三角'], { kind: 'shape', type: 'triangle' });
+add(['三角形', '三角', 'さんかく'], { kind: 'shape', type: 'triangle' });
 // 「棒」は旗竿などの言い換え（線）。AmiVoiceの実発話でよく出る。
 add(['直線', '線', '棒'], { kind: 'shape', type: 'line' });
 add(['図形'], { kind: 'shape', type: 'any' });
@@ -82,7 +89,8 @@ add(['少し小さく', 'ちょっと小さく', '少しちいさく', 'ちょ�
 add(['大きく', 'おおきく'], { kind: 'resize', factor: SCALE_UP });
 add(['小さく', 'ちいさく'], { kind: 'resize', factor: SCALE_DOWN });
 
-add(['描いて', '描く', '書いて', '追加', '置いて', '作って'], { kind: 'op', op: 'add' });
+// 「履いて」は「描いて」の誤認識（AmiVoice実発話）。
+add(['描いて', '描く', '書いて', '履いて', '追加', '置いて', '作って'], { kind: 'op', op: 'add' });
 add(['移動', '動かして', '動かす', 'ずらして', 'ずらす'], { kind: 'op', op: 'move' });
 add(['消して', '消す', '消去', '削除', '取り除いて'], { kind: 'op', op: 'delete' });
 add(['変えて', '変える', '変更', '塗って', '塗り替えて'], { kind: 'op', op: 'recolor' });
@@ -99,6 +107,8 @@ add(
     '次に', 'それから', 'あります', 'ありますよ', 'あるよ', 'ある',
     // 「ベージュの色の四角」など説明口調で色名のあとに付く語。色トークン自体は別エントリ。
     '色',
+    // 「丸い青い丸」など形容の重複。図形トークンは別エントリ。
+    '丸い', 'まるい',
   ],
   { kind: 'ignore' },
 );

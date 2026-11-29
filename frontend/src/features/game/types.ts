@@ -57,6 +57,11 @@ export type GameState = {
   transcripts: TranscriptEntry[];
   notice: Notice | null;
   appliedSegmentIds: number[];
+  /**
+   * AmiVoiceが途中で確定した未完了発話（位置だけ・色だけ等）。
+   * 次の final と連結して再解釈する。作品にはまだ反映しない。
+   */
+  pendingUtterance: string | null;
   /** 全消去の確認待ち。期限はperformance.now()基準。ゲームタイマーは止めない。 */
   pendingClear: { until: number } | null;
   finalizeReason: FinalizeReason | null;

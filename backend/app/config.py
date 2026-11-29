@@ -4,6 +4,7 @@ import os
 from dataclasses import dataclass, field
 
 from app.services.amivoice import (
+    DEFAULT_PROFILE_WORDS,
     DEFAULT_SEGMENTER_PROPERTIES,
     validate_profile_words,
     validate_segmenter_properties,
@@ -25,8 +26,8 @@ class Settings:
     amivoice_engine: str = "-a-general"
     # repr=False: ログ・例外表示にキーが出ないようにする。
     amivoice_api_key: str = field(default="", repr=False)
-    # セッション限定の単語登録（AmiVoice profileWords）。空なら使わない。
-    amivoice_profile_words: str = ""
+    # セッション限定の単語登録（AmiVoice profileWords）。空文字=使わない。
+    amivoice_profile_words: str = DEFAULT_PROFILE_WORDS
     # 発話区間検出（AmiVoice segmenterProperties）。空文字=パラメータ無し（上流既定）。
     amivoice_segmenter_properties: str = DEFAULT_SEGMENTER_PROPERTIES
     max_games_per_hour: int = 10
@@ -58,15 +59,17 @@ def load_settings() -> Settings:
     ws_url = os.environ.get("AMIVOICE_WS_URL", "wss://acp-api.amivoice.com/v1/nolog/")
     api_key = os.environ.get("AMIVOICE_API_KEY", "")
 
-    # AMIVOICE_PROFILE_WORDS: 未設定または空=使わない、それ以外=「表記 よみ|表記 よみ」（例: DEFAULT_PROFILE_WORDS）。
-    # 実API試験では使わなくても「中央」等が認識できたため、効果が確認できるまで既定は無効。
-    profile_words = os.environ.get("AMIVOICE_PROFILE_WORDS", "")
+    # AMIVOICE_PROFILE_WORDS: 未設定=ゲーム語彙既定、空=無効、それ以外=上書き。
+    if "AMIVOICE_PROFILE_WORDS" in os.environ:
+        profile_words = os.environ.get("AMIVOICE_PROFILE_WORDS", "")
+    else:
+        profile_words = DEFAULT_PROFILE_WORDS
     try:
         validate_profile_words(profile_words)
     except ValueError as exc:
         raise ConfigError(f"AMIVOICE_PROFILE_WORDS is invalid: {exc}") from exc
 
-    # AMIVOICE_SEGMENTER_PROPERTIES: 未設定=ゲーム向け既定(postTime=1500)、空=上流既定、それ以外=上書き。
+    # AMIVOICE_SEGMENTER_PROPERTIES: 未設定=ゲーム向け既定(postTime=2500)、空=上流既定、それ以外=上書き。
     if "AMIVOICE_SEGMENTER_PROPERTIES" in os.environ:
         segmenter_properties = os.environ.get("AMIVOICE_SEGMENTER_PROPERTIES", "")
     else:

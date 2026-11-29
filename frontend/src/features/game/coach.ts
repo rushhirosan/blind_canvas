@@ -1,4 +1,12 @@
 /**
+ * 途中確定の断片として次発話と繋ぐ候補か（色/図形欠落の missing_field）。
+ * 未知語・複数命令などは対象外（推測で繋げない）。
+ */
+export function isHoldableIncomplete(message: string): boolean {
+  return message.includes('図形の種類を指定') || message.includes('色を指定してください');
+}
+
+/**
  * 拒否された発話に対する言い方のヒント（作品・座標は出さない）。
  * プレイ中の学習・デバッグ用。推測でコマンドを実行はしない。
  */
@@ -39,6 +47,10 @@ export function coachRejectedCommand(utterance: string, message: string): string
     return '相対配置は「その上に〜」「その右に〜」の形です';
   }
 
+  if (/隣/.test(text) && !/左隣|右隣|ひだりどなり|みぎどなり/.test(text)) {
+    return '「隣」だけでは左右が分かりません。「その右隣に〜」「水色の四角の左隣に〜」と言ってください';
+  }
+
   if (message.includes('認識できません')) {
     if (/棒/.test(text)) {
       // 棒は線の同義語。拒否の主因はASR崩れ・途中切れ・2文つなぎ側。
@@ -47,7 +59,7 @@ export function coachRejectedCommand(utterance: string, message: string): string
     if (/木/.test(text)) {
       return '「木」は図形ではありません。幹は四角・葉は三角形などで1つずつ（例: その上に緑の大きい三角）';
     }
-    return '言い切れない語や2文つなぎは拒否されます。例: 「真ん中に黄色い丸」「左に黒い縦の線」「右上に水色の丸」';
+    return '言い切れないときは「戻して」で取り消してから言い直す。例: 「真ん中に黄色い丸」「左に青い丸を書いて」';
   }
 
   return '例: 「真ん中に黄色い丸」「その上に赤い三角形」「左に黒い縦の線」「完成」';

@@ -78,6 +78,11 @@ const DIR_TO_POSITION: Record<Direction, PositionName> = {
   down: 'bottom',
 };
 
+/** 「大きく書いて」等の副詞形を追加時の大きさへ写す（拡大率>1→l、それ以外→s）。 */
+function resizeFactorToSize(factor: number): SizePreset {
+  return factor > 1 ? 'l' : 's';
+}
+
 /** 対象参照: 最後 / 色 / 形の条件。条件が何もなければ null。 */
 function buildTarget(tokens: Token[], color?: Color): TargetRef | null {
   const last = ofKind(tokens, 'last').length > 0;
@@ -116,10 +121,37 @@ export function parseCommand(input: string): ParseResult {
   const shapes = ofKind(tokens, 'shape');
   const dirs = ofKind(tokens, 'dir');
   const littles = ofKind(tokens, 'little');
+  const sizesEarly = ofKind(tokens, 'size');
   const hasAll = ofKind(tokens, 'all').length > 0;
   const hasDirHe = tokens.some((t, i) => t.kind === 'dir' && tokens[i + 1]?.kind === 'he');
-  const opKinds = new Set(ops.map((o) => o.op));
-  if (opKinds.size + (resizes.length > 0 ? 1 : 0) > 1) {
+  const hasPosition = tokens.some((t) => t.kind === 'center' || t.kind === 'corner' || t.kind === 'dir');
+
+  // 「大きく書いて」=追加時の大きさ。「下に〜大きく変えて」も追加。色なし「大きく変えて」=拡大。
+  let impliedSize: SizePreset | undefined;
+  let effectiveOps = ops;
+  let effectiveResizes = resizes;
+  if (resizes.length === 1 && ops.length === 1 && ops[0]!.op === 'add') {
+    if (sizesEarly.length > 0) {
+      return fail('unsupported', '大きさ・形の指定は1つだけにしてください');
+    }
+    impliedSize = resizeFactorToSize(resizes[0]!.factor);
+    effectiveResizes = [];
+  } else if (resizes.length === 1 && ops.length === 1 && ops[0]!.op === 'recolor') {
+    const concreteShape = shapes.some((s) => s.type !== 'any');
+    if (hasPosition && colors.length === 1 && concreteShape) {
+      if (sizesEarly.length > 0) {
+        return fail('unsupported', '大きさ・形の指定は1つだけにしてください');
+      }
+      impliedSize = resizeFactorToSize(resizes[0]!.factor);
+      effectiveResizes = [];
+      effectiveOps = [{ kind: 'op', op: 'add' }];
+    } else if (colors.length === 0) {
+      effectiveOps = [];
+    }
+  }
+
+  const opKinds = new Set(effectiveOps.map((o) => o.op));
+  if (opKinds.size + (effectiveResizes.length > 0 ? 1 : 0) > 1) {
     return fail('unsupported', '複数の指示は1回ずつ話してください');
   }
 
@@ -151,12 +183,12 @@ export function parseCommand(input: string): ParseResult {
     return success({ kind: 'recolor', target, color: newColor });
   }
 
-  if (resizes.length > 0) {
-    if (resizes.length > 1) return fail('unsupported', '複数の指示は1回ずつ話してください');
+  if (effectiveResizes.length > 0) {
+    if (effectiveResizes.length > 1) return fail('unsupported', '複数の指示は1回ずつ話してください');
     if (colors.length > 1) return fail('unsupported', '色は1つだけ指定してください');
     const target = buildTarget(tokens, colors[0]?.color);
     if (!target) return fail('missing_field', '大きさを変える図形を指定してください（例: 最後の丸を小さくして）');
-    return success({ kind: 'resize', target, factor: resizes[0]!.factor });
+    return success({ kind: 'resize', target, factor: effectiveResizes[0]!.factor });
   }
 
   if (opKinds.has('move') || hasDirHe) {
@@ -188,13 +220,16 @@ export function parseCommand(input: string): ParseResult {
   const sizes = ofKind(tokens, 'size');
   const aspects = ofKind(tokens, 'aspect');
   if (sizes.length > 1 || aspects.length > 1) return fail('unsupported', '大きさ・形の指定は1つだけにしてください');
+  if (sizes.length > 0 && impliedSize) {
+    return fail('unsupported', '大きさ・形の指定は1つだけにしてください');
+  }
   const shape = shapes[0];
   if (!shape || shape.type === 'any') {
     return fail('missing_field', '図形の種類を指定してください（丸・四角・三角形・線）');
   }
   const color = colors[0]?.color;
   if (!color) return fail('missing_field', '色を指定してください（例: 赤い丸）');
-  const aspect = aspects[0]?.aspect;
+  const aspect = aspects[0]?.aspect ?? shape.defaultAspect;
   if (shape.square && aspect) return fail('unsupported', '正方形には縦長・横長を指定できません');
   if (shape.type === 'circle' && aspect) return fail('unsupported', '丸には縦長・横長を指定できません');
 
@@ -229,7 +264,8 @@ export function parseCommand(input: string): ParseResult {
       p.kind === 'center' ? 'center' : p.kind === 'corner' ? p.position : DIR_TO_POSITION[(p as { dir: Direction }).dir];
     placement = { kind: 'absolute', position };
   }
-  if (sizes.length === 0) omitted.push('size');
+  const size: SizePreset = sizes[0]?.size ?? impliedSize ?? 'm';
+  if (sizes.length === 0 && !impliedSize) omitted.push('size');
 
   return success(
     {
@@ -237,7 +273,7 @@ export function parseCommand(input: string): ParseResult {
       type: shape.type,
       color,
       placement,
-      size: sizes[0]?.size ?? 'm',
+      size,
       ...(aspect ? { aspect } : {}),
     },
     omitted,
@@ -293,7 +329,7 @@ function parseNamedRelativeAdd(tokens: Token[]): ParseResult | null {
   }
   const addColor = rightColors[0]?.color;
   if (!addColor) return fail('missing_field', '色を指定してください（例: 赤い丸）');
-  const aspect = rightAspects[0]?.aspect;
+  const aspect = rightAspects[0]?.aspect ?? addShape.defaultAspect;
   if (addShape.square && aspect) return fail('unsupported', '正方形には縦長・横長を指定できません');
   if (addShape.type === 'circle' && aspect) return fail('unsupported', '丸には縦長・横長を指定できません');
 

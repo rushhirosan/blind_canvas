@@ -1,18 +1,21 @@
 import { emptyArtwork } from '../../domain/artwork';
 import { parseConfirmation } from '../../domain/commands/parser';
-import { coachRejectedCommand } from './coach';
+import { coachRejectedCommand, isHoldableIncomplete } from './coach';
 import type {
   FinalizeReason,
   GameAction,
   GameDeps,
   GamePhase,
   GameState,
+  Interpretation,
   TranscriptEntry,
 } from './types';
 
 const MAX_TRANSCRIPTS = 30;
 /** 全消去の確認を待つ時間（REQ-CM-004）。 */
 export const CLEAR_CONFIRM_MS = 5000;
+/** 途中確定断片の連結上限（これ超えたら破棄して拒否）。 */
+const MAX_PENDING_UTTERANCE = 40;
 
 const pushTranscript = (state: GameState, entry: TranscriptEntry): GameState => ({
   ...state,
@@ -31,6 +34,7 @@ export const initialGameState: GameState = {
   transcripts: [],
   notice: null,
   appliedSegmentIds: [],
+  pendingUtterance: null,
   pendingClear: null,
   finalizeReason: null,
   result: null,
@@ -54,7 +58,81 @@ const toConfig = (state: GameState): GameState => ({
 /** PLAYING からだけ FINALIZING へ入る。二重に呼ばれても一度しか遷移しない（REQ-GM-003）。 */
 function beginFinalizing(state: GameState, reason: FinalizeReason): GameState {
   if (state.phase !== 'PLAYING') return state;
-  return { ...state, phase: 'FINALIZING', finalizeReason: reason, partialText: '', pendingClear: null };
+  return {
+    ...state,
+    phase: 'FINALIZING',
+    finalizeReason: reason,
+    partialText: '',
+    pendingUtterance: null,
+    pendingClear: null,
+  };
+}
+
+/** 未完了断片を保持し、拒否ログではなく続き待ちにする。 */
+function holdIncomplete(state: GameState, text: string): GameState {
+  const detail = `続きを話してください（いま: ${text}）`;
+  return {
+    ...pushTranscript(state, { text, status: 'info', detail }),
+    pendingUtterance: text,
+    notice: { kind: 'info', text: detail },
+  };
+}
+
+/** final 1件を解釈結果に応じて状態へ反映する（断片連結後の共通処理）。 */
+function applyInterpretation(
+  state: GameState,
+  text: string,
+  outcome: Interpretation,
+  now: number,
+): GameState {
+  if (outcome.kind === 'confirm_clear') {
+    if (state.phase !== 'PLAYING') return { ...state, pendingUtterance: null };
+    const detail = '全部消しますか？ 「はい」か「いいえ」で答えてください';
+    return {
+      ...pushTranscript(
+        { ...state, pendingUtterance: null },
+        { text, status: 'confirm', detail },
+      ),
+      pendingClear: { until: now + CLEAR_CONFIRM_MS },
+      notice: { kind: 'info', text: detail },
+    };
+  }
+  if (outcome.kind === 'applied') {
+    return {
+      ...pushTranscript(
+        { ...state, pendingUtterance: null },
+        { text, status: 'applied', detail: outcome.message },
+      ),
+      artwork: outcome.artwork,
+      notice: { kind: 'success', text: outcome.message },
+    };
+  }
+  if (outcome.kind === 'finish') {
+    const cleared = { ...state, pendingUtterance: null };
+    if (cleared.phase === 'PLAYING') {
+      return {
+        ...beginFinalizing(
+          pushTranscript(cleared, { text, status: 'finish', detail: '終了コマンド' }),
+          'command',
+        ),
+        notice: { kind: 'info', text: '終了します。最後の認識結果を待っています' },
+      };
+    }
+    return cleared;
+  }
+  // rejected
+  if (isHoldableIncomplete(outcome.message) && text.length <= MAX_PENDING_UTTERANCE) {
+    return holdIncomplete(state, text);
+  }
+  const tip = coachRejectedCommand(text, outcome.message);
+  const noticeText = `${outcome.message} — ${tip}`;
+  return {
+    ...pushTranscript(
+      { ...state, pendingUtterance: null },
+      { text, status: 'rejected', detail: outcome.message, tip },
+    ),
+    notice: { kind: 'error', text: noticeText },
+  };
 }
 
 /** 期限を過ぎていれば FINALIZING へ進め、全消去の確認が期限切れなら取り消す。 */
@@ -178,41 +256,29 @@ export function createGameReducer(deps: GameDeps) {
             detail: answer === 'yes' ? '全消去を実行' : '全消去をキャンセル',
           });
         }
-        const outcome = deps.interpret(base.artwork, text);
-        if (outcome.kind === 'confirm_clear') {
-          if (base.phase !== 'PLAYING') return base; // 終了待ち中は新たな確認を始めない
-          const detail = '全部消しますか？ 「はい」か「いいえ」で答えてください';
-          return {
-            ...pushTranscript(base, { text, status: 'confirm', detail }),
-            pendingClear: { until: action.now + CLEAR_CONFIRM_MS },
-            notice: { kind: 'info', text: detail },
-          };
+        // AmiVoiceの途中確定対策: 未完了断片があれば連結して再解釈（REQ-SP-003 の final のみ適用は維持）。
+        const pending = base.pendingUtterance;
+        const combined = pending ? `${pending}${text}` : text;
+        const combinedOutcome = deps.interpret(base.artwork, combined);
+        if (combinedOutcome.kind !== 'rejected') {
+          return applyInterpretation(base, combined, combinedOutcome, action.now);
         }
-        if (outcome.kind === 'applied') {
-          return {
-            ...pushTranscript(base, { text, status: 'applied', detail: outcome.message }),
-            artwork: outcome.artwork,
-            notice: { kind: 'success', text: outcome.message },
-          };
-        }
-        if (outcome.kind === 'finish') {
-          if (base.phase === 'PLAYING') {
-            return {
-              ...beginFinalizing(
-                pushTranscript(base, { text, status: 'finish', detail: '終了コマンド' }),
-                'command',
-              ),
-              notice: { kind: 'info', text: '終了します。最後の認識結果を待っています' },
-            };
+        if (pending) {
+          // 連結では解けない → 新発話単独を試す（断片を捨てて「完成」等へ切り替え）
+          const alone = deps.interpret(base.artwork, text);
+          if (alone.kind !== 'rejected') {
+            return applyInterpretation(base, text, alone, action.now);
           }
-          return base;
+          if (isHoldableIncomplete(combinedOutcome.message) && combined.length <= MAX_PENDING_UTTERANCE) {
+            return holdIncomplete(base, combined);
+          }
+          if (isHoldableIncomplete(alone.message) && text.length <= MAX_PENDING_UTTERANCE) {
+            return holdIncomplete(base, text);
+          }
+          // どちらも不完全でなければ連結文を拒否表示
+          return applyInterpretation(base, combined, combinedOutcome, action.now);
         }
-        const tip = coachRejectedCommand(text, outcome.message);
-        const noticeText = `${outcome.message} — ${tip}`;
-        return {
-          ...pushTranscript(base, { text, status: 'rejected', detail: outcome.message, tip }),
-          notice: { kind: 'error', text: noticeText },
-        };
+        return applyInterpretation(base, text, combinedOutcome, action.now);
       }
 
       case 'TICK':

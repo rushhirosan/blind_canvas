@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyArtwork, type Artwork } from '../src/domain/artwork';
 import type { GameConfig, Stage } from '../src/domain/drawing/types';
+import { defaultDeps } from '../src/features/game/deps';
 import { CLEAR_CONFIRM_MS, createGameReducer, initialGameState } from '../src/features/game/reducer';
 import type { GameAction, GameDeps, GameState } from '../src/features/game/types';
 
@@ -142,6 +143,57 @@ describe('REQ-SP-003 確定結果のみ適用', () => {
     expect(s.transcripts).toEqual([
       { text: '丸', status: 'applied', detail: '追加しました' },
     ]);
+  });
+});
+
+describe('途中確定断片の連結（AmiVoice VAD）', () => {
+  const realReduce = createGameReducer(defaultDeps);
+  const realRun = (actions: GameAction[], from: GameState = initialGameState) =>
+    actions.reduce(realReduce, from);
+  const realPlaying = (): GameState =>
+    realRun([
+      { type: 'OPEN_CONFIG' },
+      { type: 'BEGIN', sessionId: 1, config, stage },
+      { type: 'READY', sessionId: 1 },
+      { type: 'START', sessionId: 1 },
+      { type: 'STARTED', sessionId: 1, now: T0 },
+    ]);
+
+  it('位置→色→図形の途中確定を繋いで1命令として適用する', () => {
+    const s = realRun(
+      [final(1, '真ん中に'), final(2, '水色の'), final(3, '丸を描いて')],
+      realPlaying(),
+    );
+    expect(s.pendingUtterance).toBeNull();
+    expect(s.artwork.shapes).toHaveLength(1);
+    expect(s.artwork.shapes[0]).toMatchObject({ type: 'circle', color: 'skyblue' });
+    expect(s.notice?.kind).toBe('success');
+    expect(s.transcripts.filter((t) => t.status === 'info')).toHaveLength(2);
+    expect(s.transcripts.filter((t) => t.status === 'rejected')).toHaveLength(0);
+  });
+
+  it('断片のあとに完成など別命令が来たら断片を捨てて受理する', () => {
+    const mid = realRun([final(1, '真ん中に')], realPlaying());
+    expect(mid.pendingUtterance).toBe('真ん中に');
+    const s = realRun([final(2, '完成')], mid);
+    expect(s.pendingUtterance).toBeNull();
+    expect(s.phase).toBe('FINALIZING');
+    expect(s.finalizeReason).toBe('command');
+  });
+
+  it('辞書外の未知語は断片にせず拒否する', () => {
+    const s = realRun([final(1, 'りんごを描いて')], realPlaying());
+    expect(s.pendingUtterance).toBeNull();
+    expect(s.notice?.kind).toBe('error');
+    expect(s.transcripts[0]?.status).toBe('rejected');
+  });
+
+  it('四角の同音誤認識「資格」は受理する', () => {
+    const s = realRun([final(1, '真ん中にベージュの資格を描いて')], realPlaying());
+    expect(s.pendingUtterance).toBeNull();
+    expect(s.artwork.shapes).toHaveLength(1);
+    expect(s.artwork.shapes[0]).toMatchObject({ type: 'rectangle', color: 'beige' });
+    expect(s.notice?.kind).toBe('success');
   });
 });
 

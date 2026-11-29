@@ -33,7 +33,7 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 ## 引き継ぎ地点
 詳細は **[HANDOFF.md](HANDOFF.md)**（コードの地図・仕様と実装の差異・技術課題・所有者判断事項・再開手順）。
 
-- **現在（2026-11-28）**: TASK-001〜009とTASK-014完了。プレイ中の発話ログ（反映/拒否＋ヒント）を追加。公開ステージは7問。テスト: frontend 204 / E2E 8 passed。TASK-014と発話ログ改善は未コミット。
+- **現在（2026-11-30）**: TASK-001〜009とTASK-014完了。**音声プレイ改善**: postTime=2500・profileWords既定ON（丸/灰色等）・途中確定断片の連結。大きく書いて修正済み。公開7問。未コミット。**要: backend再起動**して実マイク確認。
 - **次に着手**: P0 の **TASK-015（チュートリアル・PNG共有・音声を既定入力に）**。TASK-017は並行可。その後 TASK-012 → 016 → 013。締切 2026-12-16。
 - **別エージェントへの引き継ぎ**: 最初にreview-specで実態を確認し、HANDOFFの手順で再開する。コードはブランチ `feature/classic-voice-mvp` にコミット済み（pushは未実施）。実API追加試験・デプロイ・公開・応募・pushは明示許可が必要。
 - 途中終了時はIN_PROGRESSと残りの作業を記録。未実行テストはNOT_RUN。
@@ -193,6 +193,44 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 - 要件: REQ-CM-001 / REQ-DR-002 の拡張。1命令のまま「ベージュの四角の下にオレンジの三角」「小さい四角の上に大きい赤い丸」を受理。候補0/複数は推測せず拒否。
 - 変更: `commands/{types,parser,apply}.ts`、`coach.ts`、`docs/specs/COMMANDS.md`、parser/apply/coach テスト。
 - 検証: `npm run typecheck` 成功 / `npm test` 226 passed。実マイクは NOT_RUN（フロント再読込後）。
+
+### 「大きく書いて」複数命令誤拒否（2026-11-30、実マイク）
+- 要件 / AC: REQ-CM-001（1確定発話=1命令。追加の大きさ同義語）。
+- 症状: 「下に灰色の丸を大きく書いて／変えて」が「複数の指示は1回ずつ」で拒否。途中確定の「下にグレーの」「真ん中に」は図形不足で拒否（segmenter 調整済み、体感は未再確認）。
+- 原因: 辞書の`大きく`が resize 専用で、追加動詞・位置付きの`変えて`と共存すると複数命令扱いになった。
+- 対応: 追加＋大きく→size=l、位置付き＋色＋図形＋大きく変えて→追加、色なし大きく変えて→拡大。色変更と拡大の同時は拒否のまま。
+- 変更: `frontend/src/domain/commands/parser.ts`、`tests/parser.test.ts`、`docs/specs/COMMANDS.md`。
+- 検証: `npm run typecheck` 成功 / `npm test` 235 passed。実マイク再プレイは NOT_RUN（フロント再読込後）。
+
+### 途中確定・誤認識でゲーム不能（2026-11-30、実マイク）
+- 要件: REQ-SP-003 / REQ-CM-001（finalのみ適用は維持しつつプレイ可能にする）。
+- 症状: 「真ん中に」「水色の」が短い間で確定→拒否。「塩を大きく変えて」など丸の誤認識。
+- 対応: `postTime=2500`、`profileWords`既定ON（丸/灰色/描いて等）、色・図形欠落の断片は拒否せず次finalと連結。
+- 変更: `backend/app/services/amivoice.py`、`config.py`、`.env.example`、`frontend/src/features/game/{types,reducer,coach}.ts`、SPEECH/COMMANDS、関連テスト。
+- 検証: `frontend` typecheck / `npm test` 239 passed。`backend` pytest 101 passed。backend 再起動済み。実マイク体感は NOT_RUN（所有者確認）。
+
+### 四角→資格の同音誤認識（2026-11-30、実マイク）
+- 症状: 「真ん中にベージュの四角を描いて」が「資格」と返り unknown_command。
+- 対応: 辞書で `資格`/`しかく`→四角、`塩`→丸。profileWords に `四角 しかく`。
+- 変更: `lexicon.ts`、`amivoice.py`、COMMANDS、parser/reducer テスト。
+- 検証: `npm test` 242 passed。backend 再起動済み。実マイク NOT_RUN（リロード後）。
+
+### 描いて→履いて・丸い余剰（2026-11-30、実マイク）
+- 症状: 「…四角を履いて」「左に丸い青い丸を書いて」が unknown。言い直し導線が弱い。
+- 対応: `履いて`→add、`丸い`/`まるい`→ignore。PlayScreen に「戻して」案内。
+- 変更: `lexicon.ts`、`PlayScreen.tsx`、`coach.ts`、COMMANDS、parser テスト。
+- 検証: `npm test` 244 passed。実マイク NOT_RUN（リロード後）。
+
+### 大きさ案内・長方形=横長（2026-11-30、実プレイ）
+- 症状: ロボットお題で普通サイズのまま重なり、長方形が正方形に見える。細かい数値制御は仕様外。
+- 対応: `長方形` 既定で wide。PlayScreen に大きさ／横長／「小さくして」案内。
+- 変更: `lexicon.ts`、`parser.ts`、`PlayScreen.tsx`、COMMANDS、parser テスト。
+- 検証: `npm test` 245 passed。
+
+### 右隣・左隣（2026-11-30、所有者要望）
+- 対応: `右隣`/`左隣`（ひらがな含む）→左右。単独「隣」は拒否＋coach。profileWords にも追加。
+- 変更: `lexicon.ts`、`coach.ts`、`PlayScreen.tsx`、`amivoice.py`、COMMANDS、テスト。
+- 検証: `npm test` 251 passed / amivoice protocol 31 passed。backend 再起動済み。
 
 ### `/release` コマンド（2026-11-29）
 - 追加: `.cursor/commands/release.md`、`scripts/release.sh`（他リポと同型。チェック→任意 commit/push。`--deploy` は TASK-012 まで BLOCKED）

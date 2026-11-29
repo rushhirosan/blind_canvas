@@ -52,10 +52,14 @@ def test_mock_mode_needs_no_key(monkeypatch):
     assert load_settings().speech_provider == "mock"
 
 
-def test_profile_words_are_disabled_by_default_and_validated(monkeypatch):
+def test_profile_words_default_and_override(monkeypatch):
+    from app.services.amivoice import DEFAULT_PROFILE_WORDS
+
     clear(monkeypatch)
     monkeypatch.delenv("AMIVOICE_PROFILE_WORDS", raising=False)
-    assert load_settings().amivoice_profile_words == ""  # 未設定=使わない
+    assert load_settings().amivoice_profile_words == DEFAULT_PROFILE_WORDS  # 未設定=ゲーム語彙
+    monkeypatch.setenv("AMIVOICE_PROFILE_WORDS", "")
+    assert load_settings().amivoice_profile_words == ""  # 空=無効
     monkeypatch.setenv("AMIVOICE_PROFILE_WORDS", "丸 まる|水色 みずいろ")
     assert load_settings().amivoice_profile_words == "丸 まる|水色 みずいろ"
     monkeypatch.setenv("AMIVOICE_PROFILE_WORDS", 'x y" z')
@@ -65,11 +69,11 @@ def test_profile_words_are_disabled_by_default_and_validated(monkeypatch):
 
 def test_segmenter_properties_default_and_override(monkeypatch):
     clear(monkeypatch)
-    assert load_settings().amivoice_segmenter_properties == "postTime=1500"
+    assert load_settings().amivoice_segmenter_properties == "postTime=2500"
     monkeypatch.setenv("AMIVOICE_SEGMENTER_PROPERTIES", "postTime=2000")
     assert load_settings().amivoice_segmenter_properties == "postTime=2000"
     monkeypatch.setenv("AMIVOICE_SEGMENTER_PROPERTIES", "")
     assert load_settings().amivoice_segmenter_properties == ""  # 空=上流既定
-    monkeypatch.setenv("AMIVOICE_SEGMENTER_PROPERTIES", 'postTime=1500" x')
+    monkeypatch.setenv("AMIVOICE_SEGMENTER_PROPERTIES", 'postTime=2500" x')
     with pytest.raises(ConfigError):
         load_settings()

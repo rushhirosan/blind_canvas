@@ -26,13 +26,70 @@ describe('REQ-CM-001 追加', () => {
     ['右上に小さな黄色い丸', add({ color: 'yellow', placement: { kind: 'absolute', position: 'top-right' }, size: 's' })],
     ['その上に赤い三角形', add({ type: 'triangle', placement: { kind: 'relative', direction: 'up' } })],
     ['その右に黄色い丸', add({ color: 'yellow', placement: { kind: 'relative', direction: 'right' } })],
+    ['その右隣に茶色の四角', add({ type: 'rectangle', color: 'brown', placement: { kind: 'relative', direction: 'right' } })],
+    ['その左隣に小さな青い丸', add({ color: 'blue', size: 's', placement: { kind: 'relative', direction: 'left' } })],
+    [
+      '水色の四角の右隣に茶色の四角',
+      add({
+        type: 'rectangle',
+        color: 'brown',
+        placement: {
+          kind: 'relative',
+          direction: 'right',
+          anchor: { last: false, type: 'rectangle', color: 'skyblue' },
+        },
+      }),
+    ],
+    ['右隣に黒い四角', add({ type: 'rectangle', color: 'black', placement: { kind: 'absolute', position: 'right' } })],
     ['中央に横長の緑の四角', add({ type: 'rectangle', color: 'green', aspect: 'wide' })],
     ['上に縦の黒い線', add({ type: 'line', color: 'black', placement: { kind: 'absolute', position: 'top' }, aspect: 'tall' })],
     ['中央にとても小さい水色の四角', add({ type: 'rectangle', color: 'skyblue', size: 'xs' })],
     ['えーと、右に大きなピンクの三角を描いてください。', add({ type: 'triangle', color: 'pink', placement: { kind: 'absolute', position: 'right' }, size: 'l' })],
-    ['中央にとても大きいオレンジ色の長方形', add({ type: 'rectangle', color: 'orange', size: 'xl' })],
+    [
+      '中央にとても大きいオレンジ色の長方形',
+      add({ type: 'rectangle', color: 'orange', size: 'xl', aspect: 'wide' }),
+    ],
+    [
+      '下に黒い長方形を描いて',
+      add({
+        type: 'rectangle',
+        color: 'black',
+        placement: { kind: 'absolute', position: 'bottom' },
+        aspect: 'wide',
+      }),
+    ],
     ['真ん中に紫の円', add({ color: 'purple' })],
     ['下部に灰色の直線', add({ type: 'line', color: 'gray', placement: { kind: 'absolute', position: 'bottom' } })],
+    // AmiVoice同音誤認識（四角→資格、丸→塩、描いて→履いて）と「丸い」余剰
+    [
+      '真ん中にベージュの資格を描いて',
+      add({ type: 'rectangle', color: 'beige' }),
+    ],
+    ['灰色の塩を書いて', add({ color: 'gray' })],
+    [
+      '真ん中に大きいグレーの四角を履いて',
+      add({ type: 'rectangle', color: 'gray', size: 'l' }),
+    ],
+    [
+      '左に丸い青い丸を書いて',
+      add({ color: 'blue', placement: { kind: 'absolute', position: 'left' } }),
+    ],
+    // 「大きく書いて」は追加時の大きさ（resize動詞との複合ではなく size=l）
+    [
+      '下に灰色の丸を大きく書いて',
+      add({ color: 'gray', placement: { kind: 'absolute', position: 'bottom' }, size: 'l' }),
+    ],
+    [
+      '下にグレーの丸を大きく描いて',
+      add({ color: 'gray', placement: { kind: 'absolute', position: 'bottom' }, size: 'l' }),
+    ],
+    ['灰色の丸を小さく書いて', add({ color: 'gray', size: 's' })],
+    ['灰色の丸を少し大きく書いて', add({ color: 'gray', size: 'l' })],
+    // 位置付き＋「大きく変えて」は追加（変えてを描画の述語とみなす）
+    [
+      '下に灰色の丸を大きく変えて',
+      add({ color: 'gray', placement: { kind: 'absolute', position: 'bottom' }, size: 'l' }),
+    ],
     // AmiVoiceの説明口調（あります／です）と同義語（四角い・棒）
     ['黄色の丸が真ん中にあります。', add({ color: 'yellow' })],
     ['右上に水色の丸です。', add({ color: 'skyblue', placement: { kind: 'absolute', position: 'top-right' } })],
@@ -97,6 +154,12 @@ describe('REQ-CM-001 追加', () => {
     if (!r.ok) expect(r.code).toBe('unsupported');
   });
 
+  it('「隣」単独は未知語として拒否する（左右が曖昧）', () => {
+    const r = parseCommand('その隣に茶色の四角を書いて');
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.code).toBe('unknown_command');
+  });
+
   it('全角数字・全角記号を正規化する（NFKC）', () => {
     expect(parsed('中央に赤い丸を描いて！').command).toEqual(add({}));
   });
@@ -118,6 +181,9 @@ describe('REQ-CM-001 編集・終了・Undo', () => {
     ['最後の丸を少し小さくして', { kind: 'resize', target: { last: true, type: 'circle' }, factor: 0.8 }],
     ['最後の図形を大きくして', { kind: 'resize', target: { last: true }, factor: 1.5 }],
     ['最後の図形をちいさくして', { kind: 'resize', target: { last: true }, factor: 1 / 1.5 }],
+    // 色なしの「大きく変えて」は拡大（変えて≒して）
+    ['丸を大きく変えて', { kind: 'resize', target: { last: false, type: 'circle' }, factor: 1.5 }],
+    ['最後の図形を大きく変えて', { kind: 'resize', target: { last: true }, factor: 1.5 }],
     ['最後の図形を青に変えて', { kind: 'recolor', target: { last: true }, color: 'blue' }],
     ['赤い丸を青に変えて', { kind: 'recolor', target: { last: false, type: 'circle', color: 'red' }, color: 'blue' }],
     ['最後の図形を消して', { kind: 'delete', target: { last: true } }],
@@ -151,6 +217,9 @@ describe('REQ-CM-002 拒否（推測しない）', () => {
     ['赤い丸を二つ描いて', 'unsupported'],
     ['赤い丸と青い四角を描いて', 'unsupported'],
     ['中央に赤い丸、右に青い四角', 'unsupported'],
+    // 色変更と拡大の同時指定は推測しない
+    ['最後の図形を青に大きく変えて', 'unsupported'],
+    ['大きな灰色の丸を大きく書いて', 'unsupported'],
     ['赤い円を横長にして描いて', 'unsupported'],
     ['中央に横長の赤い丸', 'unsupported'],
     ['中央に横長の赤い正方形', 'unsupported'],
