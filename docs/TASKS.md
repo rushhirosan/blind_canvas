@@ -169,6 +169,13 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 - 検証: `frontend` typecheck + Vitest 210 passed。未コミット。
 - 次: TASK-015。所有者確認後にコミット／push。
 
+### coach「棒→線」誤導の修正（2026-11-29、実プレイ拒否ログ）
+- 要件: REQ-CM-001（同義語棒は受理）。拒否ヒントが辞書と矛盾して「棒は線と言え」と誘導していた問題を修正。
+- 原因: `coachRejectedCommand` が「認識できません」かつ発話に「棒」のとき、同義語追加前の文言のまま棒→線へ誘導していた。実ログ「黒い棒がいて、縦長の棒を書いて、」の主因はASR崩れ・2文つなぎ。
+- 変更: `features/game/coach.ts`、`tests/coach.test.ts`
+- 検証: `npm run typecheck` 成功 / `npm test` 211 passed。
+- 未検証: 実AmiVoiceでの同発話の再プレイ（NOT_RUN）。
+
 ### `/release` コマンド（2026-11-29）
 - 追加: `.cursor/commands/release.md`、`scripts/release.sh`（他リポと同型。チェック→任意 commit/push。`--deploy` は TASK-012 まで BLOCKED）
 - 検証: `./scripts/release.sh` → frontend 210 / backend 93 / validate_specs PASS / secret scan OK。未コミット（説明口調対応とまとめて ship 可）。

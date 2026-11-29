@@ -27,4 +27,14 @@ describe('coachRejectedCommand（学習・デバッグ用ヒント）', () => {
       '位置・色・図形',
     );
   });
+
+  it('棒を含む認識失敗では棒→線へ誘導せず言い切りを促す', () => {
+    const tip = coachRejectedCommand(
+      '黒い棒がいて、縦長の棒を書いて、',
+      '認識できませんでした。もう一度お願いします',
+    );
+    expect(tip).toContain('棒');
+    expect(tip).toContain('そのままでOK');
+    expect(tip).not.toMatch(/棒」は「線」/);
+  });
 });

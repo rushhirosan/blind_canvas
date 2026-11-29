@@ -36,7 +36,8 @@ export function coachRejectedCommand(utterance: string, message: string): string
 
   if (message.includes('認識できません')) {
     if (/棒/.test(text)) {
-      return '「棒」は「線」と言ってください（例: 左に黒い縦の線）';
+      // 棒は線の同義語。拒否の主因はASR崩れ・途中切れ・2文つなぎ側。
+      return '「棒」はそのままでOKです。1回で「左に黒い縦の棒」のように言い切ってください（途中切れ・2文つなぎは拒否）';
     }
     return '言い切れない語や2文つなぎは拒否されます。例: 「真ん中に黄色い丸」「左に黒い縦の線」「右上に水色の丸」';
   }
