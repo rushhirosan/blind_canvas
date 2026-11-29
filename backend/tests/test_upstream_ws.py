@@ -95,7 +95,8 @@ def test_real_transport_sends_bearer_header_and_speaks_the_protocol():
 
         events = asyncio.run(go())
     assert server.headers["authorization"] == f"Bearer {SECRET}"
-    assert server.texts[0] == "s LSB16K -a-general resultUpdatedInterval=1000"
+    assert server.texts[0].startswith("s LSB16K -a-general resultUpdatedInterval=1000")
+    assert 'segmenterProperties="postTime=1500"' in server.texts[0]
     assert SECRET not in server.texts[0]  # キーはヘッダのみ、sコマンドには含めない
     assert server.audio == [b"p" + CHUNK]  # バイナリフレーム: 'p' + PCM
     assert server.texts[-1] == "e"

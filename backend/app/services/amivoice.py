@@ -1,7 +1,8 @@
 """AmiVoice WebSocket の上流プロトコル（s / p / e コマンドと U / A イベント）。
 
 公式仕様（参照日 2026-11-28、docs.amivoice.com の WebSocket インタフェース）:
-- 開始 `s LSB16K -a-general resultUpdatedInterval=1000`。成功は `s`、失敗は `s <message>`。
+- 開始 `s LSB16K -a-general resultUpdatedInterval=1000 segmenterProperties="postTime=1500"`。成功は `s`、失敗は `s <message>`。
+  （postTime 既定550msだとコマンド途中の間で確定しやすい。公式 VAD の調整。参照日 2026-11-29）
 - 音声はバイナリフレーム `0x70('p') + PCM`。成功時の応答はなく、失敗時のみ `p <message>`。
 - 終了 `e`。残りのイベントを返した後に `e`（失敗時は `e <message>`）が届く。
 - `U <json>` 途中結果、`A <json>` 確定結果（code=="" かつ text!="" のとき成功）。S/E/C/G/R は無視。
@@ -87,12 +88,18 @@ DEFAULT_PROFILE_WORDS = (
     "直線 ちょくせん|水色 みずいろ|完成 かんせい"
 )
 
-_FORBIDDEN_IN_PROFILE = re.compile(r'[\x00-\x1f\x7f"]')
+# 公式 segmenterProperties（参照日 2026-11-29、docs.amivoice.com request-parameters）。
+# 既定 postTime=550ms だと、コマンドを考えながらの短い間で発話が確定し「真ん中に」だけで拒否される。
+# Blind Canvas は「位置＋色＋図形」を1発話で言い切るゲームのため、終了待ちを延ばす。
+DEFAULT_SEGMENTER_PROPERTIES = "postTime=1500"
+
+_FORBIDDEN_IN_QUOTED_PARAM = re.compile(r'[\x00-\x1f\x7f"]')
+_SEGMENTER_TOKEN = re.compile(r"^[A-Za-z][A-Za-z0-9_]*=[^\s\"]+$")
 
 
 def validate_profile_words(value: str) -> str:
     """`s` コマンドへ埋め込める形か検証する（引用符・制御文字を拒否してコマンド注入を防ぐ）。"""
-    if _FORBIDDEN_IN_PROFILE.search(value):
+    if _FORBIDDEN_IN_QUOTED_PARAM.search(value):
         raise ValueError("profile words must not contain double quotes or control characters")
     for entry in filter(None, value.split("|")):
         parts = entry.split(" ")
@@ -103,18 +110,43 @@ def validate_profile_words(value: str) -> str:
     return value
 
 
+def validate_segmenter_properties(value: str) -> str:
+    """`segmenterProperties="..."` に埋め込める形か検証する。"""
+    if value == "":
+        return value
+    if _FORBIDDEN_IN_QUOTED_PARAM.search(value):
+        raise ValueError("segmenter properties must not contain double quotes or control characters")
+    tokens = value.split()
+    if not tokens or any(_SEGMENTER_TOKEN.fullmatch(t) is None for t in tokens):
+        raise ValueError("each segmenter property must be key=value (space-separated)")
+    return value
+
+
 class AmiVoiceSession:
     """1ゲーム分の上流セッション。"""
 
     def __init__(
-        self, transport: UpstreamTransport, engine: str = "-a-general", profile_words: str | None = None
+        self,
+        transport: UpstreamTransport,
+        engine: str = "-a-general",
+        profile_words: str | None = None,
+        segmenter_properties: str | None = DEFAULT_SEGMENTER_PROPERTIES,
     ) -> None:
         self._transport = transport
         self._engine = engine
         self._profile_words = validate_profile_words(profile_words) if profile_words else None
+        # None → 既定、"" → 付けない（AmiVoice 既定の postTime=550）、それ以外 → 検証して採用。
+        if segmenter_properties is None:
+            self._segmenter_properties = DEFAULT_SEGMENTER_PROPERTIES
+        elif segmenter_properties == "":
+            self._segmenter_properties = None
+        else:
+            self._segmenter_properties = validate_segmenter_properties(segmenter_properties)
 
     def start_command(self) -> str:
         command = f"s LSB16K {self._engine} resultUpdatedInterval=1000"
+        if self._segmenter_properties:
+            command += f' segmenterProperties="{self._segmenter_properties}"'
         if self._profile_words:
             command += f' profileWords="{self._profile_words}"'
         return command

@@ -4,11 +4,15 @@ import pytest
 
 from app.services.amivoice import (
     AmiVoiceSession,
+    DEFAULT_PROFILE_WORDS,
+    DEFAULT_SEGMENTER_PROPERTIES,
     UpstreamEnded,
     UpstreamError,
     UpstreamFinal,
     UpstreamPartial,
     classify_error,
+    validate_profile_words,
+    validate_segmenter_properties,
 )
 from tests.fakes import FakeUpstream, a_event, u_event
 
@@ -25,7 +29,9 @@ def test_start_sends_s_command_without_api_key_and_accepts_s():
         return fake.sent_text
 
     sent = run(go())
-    assert sent == ["s LSB16K -a-general resultUpdatedInterval=1000"]
+    assert sent == [
+        f's LSB16K -a-general resultUpdatedInterval=1000 segmenterProperties="{DEFAULT_SEGMENTER_PROPERTIES}"'
+    ]
     assert "authorization" not in sent[0]
 
 
@@ -123,22 +129,29 @@ def test_p_error_response_raises():
         run(go())
 
 
-from app.services.amivoice import DEFAULT_PROFILE_WORDS, validate_profile_words  # noqa: E402
-
-
-def test_start_command_includes_quoted_profile_words_only_when_given():
+def test_start_command_includes_default_segmenter_and_optional_profile_words():
     plain = AmiVoiceSession(FakeUpstream(), "-a-general")
-    assert plain.start_command() == "s LSB16K -a-general resultUpdatedInterval=1000"
+    assert plain.start_command() == (
+        f's LSB16K -a-general resultUpdatedInterval=1000 segmenterProperties="{DEFAULT_SEGMENTER_PROPERTIES}"'
+    )
     with_words = AmiVoiceSession(FakeUpstream(), "-a-general", "中央 ちゅうおう|水色 みずいろ")
     assert with_words.start_command() == (
-        's LSB16K -a-general resultUpdatedInterval=1000 profileWords="中央 ちゅうおう|水色 みずいろ"'
+        's LSB16K -a-general resultUpdatedInterval=1000 '
+        f'segmenterProperties="{DEFAULT_SEGMENTER_PROPERTIES}" '
+        'profileWords="中央 ちゅうおう|水色 みずいろ"'
     )
+    stock_vad = AmiVoiceSession(FakeUpstream(), segmenter_properties="")
+    assert stock_vad.start_command() == "s LSB16K -a-general resultUpdatedInterval=1000"
 
 
 def test_default_profile_words_are_valid_and_do_not_contain_stage_content():
     validate_profile_words(DEFAULT_PROFILE_WORDS)
     assert "中央 ちゅうおう" in DEFAULT_PROFILE_WORDS
     assert "家" not in DEFAULT_PROFILE_WORDS  # お題の内容は含めない
+
+
+def test_default_segmenter_properties_are_valid():
+    assert validate_segmenter_properties(DEFAULT_SEGMENTER_PROPERTIES) == "postTime=1500"
 
 
 @pytest.mark.parametrize(
@@ -150,3 +163,14 @@ def test_profile_words_are_validated_against_command_injection(bad):
         validate_profile_words(bad)
     with pytest.raises(ValueError):
         AmiVoiceSession(FakeUpstream(), profile_words=bad)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    ['postTime=1500" authorization=x', "postTime=1500\ne", "postTime", "postTime=", "=1500", "post Time=1500"],
+)
+def test_segmenter_properties_are_validated_against_command_injection(bad):
+    with pytest.raises(ValueError):
+        validate_segmenter_properties(bad)
+    with pytest.raises(ValueError):
+        AmiVoiceSession(FakeUpstream(), segmenter_properties=bad)

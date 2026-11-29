@@ -176,6 +176,12 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 - 検証: `npm run typecheck` 成功 / `npm test` 211 passed。
 - 未検証: 実AmiVoiceでの同発話の再プレイ（NOT_RUN）。
 
+### 発話区切りが早すぎる件（2026-11-29、実マイク）
+- 症状: 考えながらの短い間で「真ん中に」「青の」などが確定→パーサー拒否。AmiVoice 既定 `postTime=550ms` が短い。
+- 対応: `s` に `segmenterProperties="postTime=1500"` を既定付与（公式 VAD 調整）。`AMIVOICE_SEGMENTER_PROPERTIES` で上書き可（空=上流既定）。
+- 変更: `backend/app/services/{amivoice,relay}.py`、`config.py`、`.env.example`、関連テスト。
+- 検証: `cd backend && python -m pytest` 101 passed。実マイク体感は NOT_RUN（uvicorn 再起動後に所有者確認）。
+
 ### `/release` コマンド（2026-11-29）
 - 追加: `.cursor/commands/release.md`、`scripts/release.sh`（他リポと同型。チェック→任意 commit/push。`--deploy` は TASK-012 まで BLOCKED）
 - 検証: `./scripts/release.sh` → frontend 210 / backend 93 / validate_specs PASS / secret scan OK。未コミット（説明口調対応とまとめて ship 可）。

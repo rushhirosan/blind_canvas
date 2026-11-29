@@ -309,7 +309,12 @@ class _Session:
             self.transport = await asyncio.wait_for(
                 self.ctx.connector(settings), settings.upstream_start_timeout
             )
-            self.upstream = AmiVoiceSession(self.transport, settings.amivoice_engine, settings.amivoice_profile_words)
+            self.upstream = AmiVoiceSession(
+                self.transport,
+                settings.amivoice_engine,
+                settings.amivoice_profile_words,
+                settings.amivoice_segmenter_properties,
+            )
             # 上流の正常な開始応答（s）を受けるまで started を返さず、音声も送らない。
             await asyncio.wait_for(self.upstream.start(), settings.upstream_start_timeout)
         except asyncio.TimeoutError:

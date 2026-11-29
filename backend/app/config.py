@@ -3,7 +3,11 @@
 import os
 from dataclasses import dataclass, field
 
-from app.services.amivoice import validate_profile_words
+from app.services.amivoice import (
+    DEFAULT_SEGMENTER_PROPERTIES,
+    validate_profile_words,
+    validate_segmenter_properties,
+)
 
 
 class ConfigError(ValueError):
@@ -23,6 +27,8 @@ class Settings:
     amivoice_api_key: str = field(default="", repr=False)
     # セッション限定の単語登録（AmiVoice profileWords）。空なら使わない。
     amivoice_profile_words: str = ""
+    # 発話区間検出（AmiVoice segmenterProperties）。空文字=パラメータ無し（上流既定）。
+    amivoice_segmenter_properties: str = DEFAULT_SEGMENTER_PROPERTIES
     max_games_per_hour: int = 10
     max_sessions_per_ip: int = 1
     # 接続・終了待ちの時間制限（秒）。テストでは短くできる。
@@ -60,6 +66,16 @@ def load_settings() -> Settings:
     except ValueError as exc:
         raise ConfigError(f"AMIVOICE_PROFILE_WORDS is invalid: {exc}") from exc
 
+    # AMIVOICE_SEGMENTER_PROPERTIES: 未設定=ゲーム向け既定(postTime=1500)、空=上流既定、それ以外=上書き。
+    if "AMIVOICE_SEGMENTER_PROPERTIES" in os.environ:
+        segmenter_properties = os.environ.get("AMIVOICE_SEGMENTER_PROPERTIES", "")
+    else:
+        segmenter_properties = DEFAULT_SEGMENTER_PROPERTIES
+    try:
+        validate_segmenter_properties(segmenter_properties)
+    except ValueError as exc:
+        raise ConfigError(f"AMIVOICE_SEGMENTER_PROPERTIES is invalid: {exc}") from exc
+
     if provider == "amivoice":
         # AC-SEC-003-01: キー未設定のまま本番認識モードで起動させない。
         if not api_key:
@@ -78,6 +94,7 @@ def load_settings() -> Settings:
         amivoice_engine=os.environ.get("AMIVOICE_ENGINE", "-a-general"),
         amivoice_api_key=api_key,
         amivoice_profile_words=profile_words,
+        amivoice_segmenter_properties=segmenter_properties,
         max_games_per_hour=_int_env("MAX_GAMES_PER_HOUR", 10),
         max_sessions_per_ip=_int_env("MAX_SESSIONS_PER_IP", 1),
     )

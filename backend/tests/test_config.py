@@ -5,7 +5,14 @@ from app.main import create_app
 
 
 def clear(monkeypatch):
-    for name in ("SPEECH_PROVIDER", "AMIVOICE_API_KEY", "AMIVOICE_WS_URL", "ALLOWED_ORIGINS"):
+    for name in (
+        "SPEECH_PROVIDER",
+        "AMIVOICE_API_KEY",
+        "AMIVOICE_WS_URL",
+        "ALLOWED_ORIGINS",
+        "AMIVOICE_PROFILE_WORDS",
+        "AMIVOICE_SEGMENTER_PROPERTIES",
+    ):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -52,5 +59,17 @@ def test_profile_words_are_disabled_by_default_and_validated(monkeypatch):
     monkeypatch.setenv("AMIVOICE_PROFILE_WORDS", "丸 まる|水色 みずいろ")
     assert load_settings().amivoice_profile_words == "丸 まる|水色 みずいろ"
     monkeypatch.setenv("AMIVOICE_PROFILE_WORDS", 'x y" z')
+    with pytest.raises(ConfigError):
+        load_settings()
+
+
+def test_segmenter_properties_default_and_override(monkeypatch):
+    clear(monkeypatch)
+    assert load_settings().amivoice_segmenter_properties == "postTime=1500"
+    monkeypatch.setenv("AMIVOICE_SEGMENTER_PROPERTIES", "postTime=2000")
+    assert load_settings().amivoice_segmenter_properties == "postTime=2000"
+    monkeypatch.setenv("AMIVOICE_SEGMENTER_PROPERTIES", "")
+    assert load_settings().amivoice_segmenter_properties == ""  # 空=上流既定
+    monkeypatch.setenv("AMIVOICE_SEGMENTER_PROPERTIES", 'postTime=1500" x')
     with pytest.raises(ConfigError):
         load_settings()
