@@ -244,6 +244,25 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 - 変更: `lexicon.ts`、`coach.ts`、`PlayScreen.tsx`、`amivoice.py`、COMMANDS、テスト。
 - 検証: `npm test` 251 passed / amivoice protocol 31 passed。backend 再起動済み。
 
+### 名前付き相対＋描いて拒否（2026-12-01、実マイク）
+- 症状: 「ベージュの四角の上に赤い三角を描いて」が「図形は1つずつ」で拒否。
+- 原因: `parseNamedRelativeAdd` が任意の `op` を禁止し、追加動詞で null になっていた。
+- 対応: `op: add` のみ許可して無視。移動・削除・色変更は従来どおり名前付き相対にしない。
+- 変更: `parser.ts`、parser テスト、COMMANDS。
+- 検証: `npm test` 260 passed。実マイク NOT_RUN（リロード後）。
+
+### 範囲外ヒントの向き誤り（2026-12-01、実マイク）
+- 症状: 「黄色い丸の下に緑の丸」が範囲外なのに「上方向に空きがありません」と出る。
+- 対応: coach が発話の上/下/左/右からヒント向きを切り替える。
+- 変更: `coach.ts`、coach テスト、TASKS。
+- 検証: `npm test` 260 passed。
+
+### ambiguous / 最後の図形の上に ヒント（2026-12-01、実マイク）
+- 症状: 同色複数で名前付き相対ヒントが出る／「最後の図形の上に」が「1つずつ」だけ。
+- 対応: ambiguous→「その上に」誘導。「最後の図形の上に」→未対応と「その上に」例。PlayScreen にも注記。
+- 変更: `coach.ts`、`PlayScreen.tsx`、coach テスト。
+- 検証: `npm test` 262 passed。
+
 ### `/release` コマンド（2026-11-29）
 - 追加: `.cursor/commands/release.md`、`scripts/release.sh`（他リポと同型。チェック→任意 commit/push。`--deploy` は TASK-012 まで BLOCKED）
 - 検証: `./scripts/release.sh` → frontend 210 / backend 93 / validate_specs PASS / secret scan OK。未コミット（説明口調対応とまとめて ship 可）。

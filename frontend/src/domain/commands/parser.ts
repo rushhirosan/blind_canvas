@@ -285,9 +285,13 @@ export function parseCommand(input: string): ParseResult {
  * 構文エラーだけ返し、対象の一意性は apply 側。
  */
 function parseNamedRelativeAdd(tokens: Token[]): ParseResult | null {
-  if (tokens.some((t) => t.kind === 'last' || t.kind === 'center' || t.kind === 'corner' || t.kind === 'op')) {
+  // 「描いて／書いて」は追加の述語として無視。移動・削除・色変更の動詞が混ざったら名前付き相対ではない。
+  if (tokens.some((t) => t.kind === 'last' || t.kind === 'center' || t.kind === 'corner')) {
     return null;
   }
+  const ops = ofKind(tokens, 'op');
+  if (ops.some((o) => o.op !== 'add')) return null;
+
   const shapeIdxs: number[] = [];
   const dirIdxs: number[] = [];
   for (let i = 0; i < tokens.length; i++) {

@@ -37,13 +37,26 @@ describe('shouldAwaitStopWord（音声のストップワード待ち）', () => 
     expect(shouldAwaitStopWord('text', '緑の丸の', applied)).toBe(false);
   });
 
-  it('描画範囲外は下から積むヒント', () => {
-    const tip = coachRejectedCommand(
+  it('描画範囲外は発話の向きに合わせたヒント', () => {
+    const up = coachRejectedCommand(
       '黄色の丸の上に赤い丸があります。',
       '描画範囲に収まらないため配置できません',
     );
-    expect(tip).toMatch(/下から/);
-    expect(tip).toMatch(/小さい/);
+    expect(up).toMatch(/上方向/);
+    expect(up).toMatch(/小さい/);
+
+    const down = coachRejectedCommand(
+      '黄色い丸の下に緑の丸を描いて',
+      '描画範囲に収まらないため配置できません',
+    );
+    expect(down).toMatch(/下方向/);
+    expect(down).not.toMatch(/上方向/);
+
+    const right = coachRejectedCommand(
+      'その右隣に茶色の四角を書いて',
+      '描画範囲に収まらないため配置できません',
+    );
+    expect(right).toMatch(/右方向/);
   });
 });
 
@@ -54,6 +67,24 @@ describe('coachRejectedCommand（学習・デバッグ用ヒント）', () => {
       '図形は1つずつ指示してください',
     );
     expect(tip).toContain('1つ');
+  });
+
+  it('対象が複数のときはその上に／区別を促す', () => {
+    const tip = coachRejectedCommand(
+      '灰色の丸の上に小さい灰色の丸を書いて',
+      '対象が複数あります。「最後の図形」のように指定し直してください',
+    );
+    expect(tip).toContain('その上に');
+    expect(tip).not.toContain('ベージュの四角の下に');
+  });
+
+  it('最後の図形の上に〜は「その上に」へ誘導する', () => {
+    const tip = coachRejectedCommand(
+      '最後の図形の上に灰色の小さい丸を描いて',
+      '図形は1つずつ指示してください',
+    );
+    expect(tip).toContain('その上に');
+    expect(tip).toContain('使えません');
   });
 
   it('肌色はベージュへ誘導する', () => {

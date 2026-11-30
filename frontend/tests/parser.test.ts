@@ -114,6 +114,31 @@ describe('REQ-CM-001 追加', () => {
         },
       }),
     ],
+    // 末尾の「描いて／書いて」付きも同じ1命令
+    [
+      'ベージュの四角の上に赤い三角を描いて',
+      add({
+        type: 'triangle',
+        color: 'red',
+        placement: {
+          kind: 'relative',
+          direction: 'up',
+          anchor: { last: false, type: 'rectangle', color: 'beige' },
+        },
+      }),
+    ],
+    [
+      '四角の上に赤い三角を書いて',
+      add({
+        type: 'triangle',
+        color: 'red',
+        placement: {
+          kind: 'relative',
+          direction: 'up',
+          anchor: { last: false, type: 'rectangle' },
+        },
+      }),
+    ],
     [
       '小さい四角の上に大きい赤い丸',
       add({
