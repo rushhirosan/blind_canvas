@@ -5,6 +5,16 @@
   "shapes": [
     {
       "id": "s1",
+      "type": "rectangle",
+      "color": "gray",
+      "x": 0.5,
+      "y": 0.5,
+      "w": 0.315,
+      "h": 0.63,
+      "rotation": 0
+    },
+    {
+      "id": "s2",
       "type": "circle",
       "color": "red",
       "x": 0.5,
@@ -14,7 +24,7 @@
       "rotation": 0
     },
     {
-      "id": "s2",
+      "id": "s3",
       "type": "circle",
       "color": "yellow",
       "x": 0.5,
@@ -24,7 +34,7 @@
       "rotation": 0
     },
     {
-      "id": "s3",
+      "id": "s4",
       "type": "circle",
       "color": "green",
       "x": 0.5,
@@ -34,7 +44,7 @@
       "rotation": 0
     },
     {
-      "id": "s4",
+      "id": "s5",
       "type": "line",
       "color": "black",
       "x": 0.5,

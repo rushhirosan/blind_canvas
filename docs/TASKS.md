@@ -271,7 +271,7 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 - 要件 / AC: REQ-ST-001（AC-ST-001-01。AC-ST-001-02の20問はP1のTASK-011）、REQ-ST-002（AC-ST-002-01を全公開ステージに適用）。
 - 変更ファイル: `frontend/src/data/stages/{index.ts,signal-01,snowman-01,tree-01,flag-01,robot-01,rocket-01}.json`、`frontend/tests/fixtures/stages/*.commands.json`、`frontend/tests/stages.test.ts`、`e2e/tests/classic.spec.ts`（既定がNormalになったため、house-01の100点E2EはEasyと`house-01`を明示選択）。
 - ステージ（発話列を先に書き、実パーサーの結果を正解にした。回転なし・1発話1命令・相対配置は直前の図形に接する）:
-  - Easy: house-01 赤い屋根の家（既存5）、signal-01 信号機（4）、snowman-01 雪だるま（5）、tree-01 木と太陽（5）、flag-01 旗（4）
+  - Easy: house-01 赤い屋根の家（既存5）、signal-01 信号機（5・灰色筐体付き。旧4図形はだんご見た目だったため2026-12-01修正）、snowman-01 雪だるま（5）、tree-01 木と太陽（5）、flag-01 旗（4）
   - Normal: robot-01 ロボットの顔（6）、rocket-01 ロケット（6）
   - 白は背景と同色になるため、雪だるまは灰色、ロケット胴体はベージュにした。
 - 実行コマンドと結果:
