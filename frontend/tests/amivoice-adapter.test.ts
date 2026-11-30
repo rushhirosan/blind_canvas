@@ -45,6 +45,7 @@ class FakeMic {
   closed = 0;
   flushed = 0;
   onChunk: (pcm: ArrayBuffer) => void = () => {};
+  onTrackEnded: (() => void) | undefined;
   flushChunk: ArrayBuffer | null = null;
   capture: MicrophoneCapture = {
     flush: async () => {
@@ -55,8 +56,9 @@ class FakeMic {
       this.closed += 1;
     },
   };
-  open: OpenMicrophone = async (onChunk) => {
+  open: OpenMicrophone = async (onChunk, options) => {
     this.onChunk = onChunk;
+    this.onTrackEnded = options?.onTrackEnded;
     return this.capture;
   };
 }
@@ -239,6 +241,15 @@ describe('REQ-SP-005 / REQ-GM-004 エラーと解放', () => {
     expect(mic.closed).toBe(1);
   });
 
+  it('マイクtrack終了（権限取消など）で MIC_ENDED を通知して解放する', async () => {
+    const { mic, events, socket } = await toStreaming();
+    expect(mic.onTrackEnded).toBeTypeOf('function');
+    mic.onTrackEnded?.();
+    expect(events.at(-1)).toMatchObject({ type: 'error', code: 'MIC_ENDED' });
+    expect(mic.closed).toBe(1);
+    expect(socket.closedWith).toBe(1000);
+  });
+
   it('dispose: マイク・接続を解放し、以降のイベントを通知しない', async () => {
     const { adapter, socket, mic, events } = await toStreaming();
     const before = events.length;
@@ -271,6 +282,7 @@ describe('エラーの分類（UI向け）', () => {
   it('マイク系・API/制限系・通信系を区別する', () => {
     expect(ev('MIC_DENIED').kind).toBe('mic_denied');
     expect(ev('MIC_UNSUPPORTED').kind).toBe('mic_unsupported');
+    expect(ev('MIC_ENDED').kind).toBe('mic_unsupported');
     for (const c of ['UPSTREAM_AUTH', 'UPSTREAM_BUSY', 'BUDGET_EXCEEDED', 'RATE_LIMITED', 'CAPACITY', 'PROVIDER_DISABLED']) {
       expect(ev(c).kind).toBe('api');
     }

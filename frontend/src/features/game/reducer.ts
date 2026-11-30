@@ -30,6 +30,8 @@ export const initialGameState: GameState = {
   inputMode: 'text',
   artwork: emptyArtwork(),
   deadline: null,
+  startedAt: null,
+  endedAt: null,
   partialText: '',
   transcripts: [],
   notice: null,
@@ -56,16 +58,25 @@ const toConfig = (state: GameState): GameState => ({
 });
 
 /** PLAYING からだけ FINALIZING へ入る。二重に呼ばれても一度しか遷移しない（REQ-GM-003）。 */
-function beginFinalizing(state: GameState, reason: FinalizeReason): GameState {
+function beginFinalizing(state: GameState, reason: FinalizeReason, now: number): GameState {
   if (state.phase !== 'PLAYING') return state;
   return {
     ...state,
     phase: 'FINALIZING',
     finalizeReason: reason,
+    endedAt: now,
     partialText: '',
     pendingUtterance: null,
     pendingClear: null,
   };
+}
+
+/** 描画開始〜終了操作の経過(ms)。点数には使わない。 */
+export function computeElapsedMs(state: GameState): number {
+  if (state.startedAt != null && state.endedAt != null) {
+    return Math.max(0, Math.round(state.endedAt - state.startedAt));
+  }
+  return (state.config?.drawSeconds ?? 0) * 1000;
 }
 
 /** 未完了断片を保持し、拒否ログではなく続き待ちにする。 */
@@ -114,6 +125,7 @@ function applyInterpretation(
         ...beginFinalizing(
           pushTranscript(cleared, { text, status: 'finish', detail: '終了コマンド' }),
           'command',
+          now,
         ),
         notice: { kind: 'info', text: '終了します。最後の認識結果を待っています' },
       };
@@ -146,7 +158,7 @@ function syncDeadline(state: GameState, now: number): GameState {
     };
   }
   if (next.phase === 'PLAYING' && next.deadline !== null && now >= next.deadline) {
-    return beginFinalizing(next, 'deadline');
+    return beginFinalizing(next, 'deadline', now);
   }
   return next;
 }
@@ -162,6 +174,7 @@ export function createGameReducer(deps: GameDeps) {
         score: deps.score(state.stage, state.artwork),
         incomplete,
         reason: incomplete ? 'timeout' : (state.finalizeReason ?? 'button'),
+        elapsedMs: computeElapsedMs(state),
       },
     };
   };
@@ -211,6 +224,8 @@ export function createGameReducer(deps: GameDeps) {
         return {
           ...state,
           phase: 'PLAYING',
+          startedAt: action.now,
+          endedAt: null,
           deadline: action.now + state.config.drawSeconds * 1000,
           notice: { kind: 'info', text: '描画開始。声で図形を指示してください' },
         };
@@ -301,7 +316,9 @@ export function createGameReducer(deps: GameDeps) {
       }
 
       case 'REQUEST_FINISH':
-        return state.sessionId === action.sessionId ? beginFinalizing(state, 'button') : state;
+        return state.sessionId === action.sessionId
+          ? beginFinalizing(state, 'button', action.now)
+          : state;
 
       case 'ENDED':
         return state.sessionId === action.sessionId ? finishWithResult(state, false) : state;
@@ -314,6 +331,10 @@ export function createGameReducer(deps: GameDeps) {
         return { ...state, phase: 'ERROR', error: action.error, partialText: '' };
 
       case 'ABORT':
+        // 設定画面の「戻る」はホームへ。プレイ中の中断・結果からは設定へ。
+        if (state.phase === 'CONFIG') {
+          return { ...initialGameState, sessionId: state.sessionId };
+        }
         return isActivePhase(state.phase) || state.phase === 'ERROR' || state.phase === 'RESULT'
           ? toConfig(state)
           : state;

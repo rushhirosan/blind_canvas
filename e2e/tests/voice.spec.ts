@@ -5,12 +5,14 @@ import { expect, test } from '@playwright/test';
 
 test('音声モードでClassic 1ゲームがマイク入力から完結する', async ({ page }) => {
   await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('blind-canvas:howto-seen', '1'));
+  await page.reload();
   await page.getByRole('button', { name: 'Play' }).click();
 
-  // 音声が使えるのはサーバがamivoiceのときだけ。同意なしでは進めない。
+  // 既定は音声（ADR-010）。health 取得後に有効化され、同意なしでは進めない。
   const voice = page.getByRole('radio', { name: '音声（マイク）' });
-  await expect(voice).toBeEnabled();
-  await voice.check();
+  await expect(voice).toBeEnabled({ timeout: 10_000 });
+  await expect(voice).toBeChecked();
   const next = page.getByRole('button', { name: '次へ' });
   await expect(next).toBeDisabled();
   await page.getByLabel('音声が外部サービスへ送信されることに同意します').check();
@@ -48,8 +50,12 @@ test('音声モードでマイクが拒否されるとエラー画面になり�
     navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('denied', 'NotAllowedError'));
   });
   await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('blind-canvas:howto-seen', '1'));
+  await page.reload();
   await page.getByRole('button', { name: 'Play' }).click();
-  await page.getByRole('radio', { name: '音声（マイク）' }).check();
+  const voice = page.getByRole('radio', { name: '音声（マイク）' });
+  await expect(voice).toBeEnabled({ timeout: 10_000 });
+  await expect(voice).toBeChecked();
   await page.getByLabel('音声が外部サービスへ送信されることに同意します').check();
   await page.getByRole('button', { name: '次へ' }).click();
   await expect(page.getByRole('alert')).toContainText('マイクの使用が許可されませんでした');

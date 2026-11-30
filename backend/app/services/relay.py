@@ -144,7 +144,9 @@ async def serve(ws: WebSocket, ctx: RelayContext) -> None:
     if not origin_allowed(ws.headers.get("origin"), ctx.settings.allowed_origins):
         await ws.close(code=1008)
         return
-    ip = ws.client.host if ws.client else "unknown"
+    from app.services.client_ip import client_ip as resolve_client_ip
+
+    ip = resolve_client_ip(ws, trust_proxy=ctx.settings.trust_proxy)
     await ws.accept()
     if not ctx.limits.try_acquire(ip):
         await _send_error(ws, "CAPACITY")

@@ -16,12 +16,20 @@ export interface MicrophoneCapture {
   close(): void;
 }
 
-export type OpenMicrophone = (onChunk: (pcm: ArrayBuffer) => void) => Promise<MicrophoneCapture>;
+export type OpenMicrophoneOptions = {
+  /** 権限取消・デバイス切断など、アプリ外の理由で track が終わったとき。自前の close では呼ばない。 */
+  onTrackEnded?: () => void;
+};
+
+export type OpenMicrophone = (
+  onChunk: (pcm: ArrayBuffer) => void,
+  options?: OpenMicrophoneOptions,
+) => Promise<MicrophoneCapture>;
 
 const WORKLET_URL = '/worklets/pcm-capture.js';
 const FLUSH_TIMEOUT_MS = 500;
 
-export const openMicrophone: OpenMicrophone = async (onChunk) => {
+export const openMicrophone: OpenMicrophone = async (onChunk, options = {}) => {
   const AudioContextCtor: typeof AudioContext | undefined =
     window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!navigator.mediaDevices?.getUserMedia || !AudioContextCtor || typeof AudioWorkletNode === 'undefined') {
@@ -53,6 +61,13 @@ export const openMicrophone: OpenMicrophone = async (onChunk) => {
   let source: MediaStreamAudioSourceNode | undefined;
   let node: AudioWorkletNode | undefined;
   let onFlushed: (() => void) | null = null;
+
+  // 権限取消・デバイス切断（GAME.md 11）。自前 close の track.stop では closed=true のあとに ended が来るので無視する。
+  for (const track of stream.getAudioTracks()) {
+    track.addEventListener('ended', () => {
+      if (!closed) options.onTrackEnded?.();
+    });
+  }
 
   try {
     await context.audioWorklet.addModule(WORKLET_URL);

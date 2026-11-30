@@ -117,3 +117,8 @@ fieldset { border: 1px solid #c9ced6; border-radius: 8px; }
 .hint { color: #555; font-size: 0.9rem; }
 .consent { margin-top: 0.75rem; padding: 0.75rem; border: 1px solid #c9ced6; border-radius: 8px; background: #f7f8fa; }
 .voice-note { min-height: 1.5rem; font-weight: 600; }
+.result-meta { color: #555; margin-top: -0.5rem; }
+.howto-examples { display: grid; gap: 0.75rem; margin: 1rem 0; }
+.howto-examples > div { padding: 0.75rem 1rem; border: 1px solid #c9ced6; border-radius: 8px; background: #f7f8fa; }
+.howto-examples dt { font-weight: 700; margin: 0 0 0.25rem; }
+.howto-examples dd { margin: 0; color: #333; }

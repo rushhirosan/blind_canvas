@@ -15,12 +15,12 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 | TASK-009 | 3 | 許可後の実API試験 | REQ-SP-005, REQ-SEC-003 | 008 | DONE（実API疎通・基本プレイまで。残検証はTASK-009の記録とHANDOFF参照） |
 | TASK-010 | 4 (P1) | 残り3モード・観察時間設定 | REQ-GM-001, REQ-GM-002, REQ-GM-003, REQ-GM-004, REQ-UI-002 | 006 | TODO |
 | TASK-011 | 4 (P1) | 合計20ステージ・全再現テスト | REQ-ST-001, REQ-ST-002 | 014 | TODO |
-| TASK-012 | 5 | 障害・モバイル・セキュリティ・CI | REQ-GM-004, REQ-SEC-001, REQ-SEC-002, REQ-SEC-003, REQ-UI-001 | 009,014 | TODO |
+| TASK-012 | 5 | 障害・モバイル・セキュリティ・CI | REQ-GM-004, REQ-SEC-001, REQ-SEC-002, REQ-SEC-003, REQ-UI-001 | 009,014 | DONE（実装・自動テストまで。実機/本番HTTPSは NOT_RUN） |
 | TASK-013 | 6 | 公開前確認・記事完成・承認後公開応募 | REQ-SEC-003, REQ-CT-003 | 012,016,017 | TODO |
 | TASK-014 | 4 | P0の5問以上・全再現テスト | REQ-ST-001, REQ-ST-002 | 006 | DONE |
-| TASK-015 | 4 | 初回チュートリアル・結果PNG共有・音声を既定入力にする（ADR-010） | REQ-UI-003, REQ-UI-004 | 006 | TODO |
+| TASK-015 | 4 | 初回チュートリアル・結果PNG共有・音声を既定入力にする（ADR-010） | REQ-UI-003, REQ-UI-004 | 006 | DONE |
 | TASK-016 | 5 | 第三者プレイテスト・改善・再検証 | REQ-CT-002 | 009,012,015 | TODO |
-| TASK-017 | 3〜5 | 競合比較・審査観点・記事草稿・実音声デモ | REQ-CT-001, REQ-CT-003 | 009 | TODO |
+| TASK-017 | 3〜5 | 競合比較・審査観点・記事草稿・実音声デモ | REQ-CT-001, REQ-CT-003 | 009 | IN_PROGRESS（比較・草稿済み。デモ/10発話は所有者） |
 | TASK-018 | 7 | 公開後のKPI観測・受賞結果記録 | REQ-CT-004 | 013 | TODO |
 | TASK-019 | 4 (P1) | 利用計測の方式提案・承認後のみ実装 | REQ-CT-004, REQ-SEC-001 | 006 | TODO |
 
@@ -33,8 +33,8 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 ## 引き継ぎ地点
 詳細は **[HANDOFF.md](HANDOFF.md)**（コードの地図・仕様と実装の差異・技術課題・所有者判断事項・再開手順）。
 
-- **現在（2026-11-30）**: TASK-001〜009とTASK-014完了。**音声プレイ改善**: postTime=2500・profileWords既定ON（丸/灰色等）・途中確定断片の連結。大きく書いて修正済み。公開7問。未コミット。**要: backend再起動**して実マイク確認。
-- **次に着手**: P0 の **TASK-015（チュートリアル・PNG共有・音声を既定入力に）**。TASK-017は並行可。その後 TASK-012 → 016 → 013。締切 2026-12-16。
+- **現在（2026-12-01）**: TASK-001〜009・012・014・015完了。TASK-017は比較・記事草稿まで（デモは所有者待ち）。未コミット。
+- **次に着手**: **TASK-016**（第三者プレイテスト）と TASK-017残（デモ収録・10発話）。その後 TASK-013。締切 2026-12-16。
 - **別エージェントへの引き継ぎ**: 最初にreview-specで実態を確認し、HANDOFFの手順で再開する。コードはブランチ `feature/classic-voice-mvp` にコミット済み（pushは未実施）。実API追加試験・デプロイ・公開・応募・pushは明示許可が必要。
 - 途中終了時はIN_PROGRESSと残りの作業を記録。未実行テストはNOT_RUN。
 
@@ -53,8 +53,8 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 | **完了（E2E・Chrome疑似マイク）** | 音声経路（マイク→Worklet→WebSocket→中継→fake AmiVoice→ゲーム→結果）、マイク拒否、時間切れ、中断、全消去確認 |
 | **完了（実API・合成音声）** | 認証（無効キーは`UPSTREAM_AUTH`）、nolog接続、`started`約0.15秒、partial/final（final約0.7秒後）、stop→ended 0.07秒、切断時の解放（約0.12秒で再接続可）、キー非露出（成果物・ログ） |
 | **完了（所有者の手動確認）** | 実マイクでの音声入力・図形描画・採点・結果表示の基本動作（件数・認識率は未記録） |
-| **未検証（NOT_RUN）** | 人の声での認識率・遅延の体感・雑音耐性／ACCEPTANCE「実APIで10種類の発話・時間切れ・明示終了」／iOS Safari・Android Chrome・他ブラウザ／HTTPS・Docker・Fly.io・本番Origin／請求ダッシュボードでの使用量・クーポン適用範囲の突合（所有者）／第三者プレイテスト／競合比較・記事・デモ／スクリーンリーダー・キーボードのみの操作の監査 |
-| **未実装（P0）** | 初回チュートリアル、結果PNG共有、結果のタイム表示、音声を既定入力にする、再試行導線、マイクtrack終了の検知、Docker/静的配信/CI、X-Forwarded-For対応 |
+| **未検証（NOT_RUN）** | 人の声10種・時間切れ・明示終了の体系記録／iOS Safari・Android Chrome／本番HTTPS・Fly.io WebSocket／Dockerイメージのローカルビルド（本機にdocker無し）／請求ダッシュボード突合／第三者プレイテスト／デモ動画／スクリーンリーダー監査 |
+| **未実装（P0）** | デモ収録・記事公開体裁の仕上げ（TASK-017残）。第三者プレイテスト（TASK-016）。公開応募（TASK-013） |
 
 ## 実行記録
 
@@ -280,6 +280,46 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
   - backend は未変更のため未再実行
 - ブラウザ確認（mock、localhost:5173）: 既定は Normal・60秒・お題は robot-01 / rocket-01。Easy は120秒で5問。Hard/Expert は非表示。信号機とロボットの顔を開始し、正解が表示され作品キャンバスは「最後まで見えません」のままであることを確認。
 - 未検証事項 / 次の作業: 新ステージを人の声で通した自然さは NOT_RUN（所有者の実プレイ。実API追加試験は再許可）。TASK-015へ。
+
+### TASK-015 — DONE
+- 要件 / AC: AC-UI-003-01（初回チュートリアル）、AC-UI-004-01（結果PNG共有）、ADR-010（音声を既定入力）、SCORING 7.3（結果タイム表示・点数に加えない）。
+- 変更ファイル:
+  - `frontend/src/app/{App.tsx,screens/{Home,HowTo,Settings,Result}Screen.tsx}`、`styles/global.css`
+  - `frontend/src/features/{game/{types,reducer,useGame}.ts,share/resultImage.ts}`
+  - `frontend/tests/{howto-screen,result-screen,result-image,game-reducer}.test.*`
+  - `e2e/tests/{classic,voice}.spec.ts`、`docs/{TASKS,HANDOFF,adr/ADR-010,specs/UI,ACCEPTANCE}.md`
+- 設計:
+  - 初回 Play は遊び方へ。以降は localStorage `blind-canvas:howto-seen` でスキップ可。遊び方は再表示可能。設定の既定は Classic/Normal/60秒のまま。同意は設定で必須。
+  - 入力既定: `/api/health` が `amivoice` のとき voice。手動で text を選んだあとは上書きしない。非対応時は text のみ。
+  - 結果PNG: 端末内 Canvas（作品・スコア・ゲーム名・Classic・お題名・タイム）。正解・発話・キーなし。Web Share 対応時は共有、失敗/未対応はダウンロード。incomplete は共有不可。
+  - 経過時間は `startedAt`/`endedAt` から算出し結果に表示（点数非加算）。
+- 実行コマンドと結果:
+  - `cd frontend && npm run typecheck` 成功 / `npm test` 267 passed（17ファイル）/ `npm run build` 成功
+  - `cd e2e && npx playwright test` 9 passed（初回チュートリアルE2E追加）
+  - `python3 scripts/validate_specs.py` PASS
+- 未検証事項 / 次の作業: 実機での PNG 共有・Web Share の体感（NOT_RUN）。実マイクでのチュートリアル→音声開始の通し（所有者）。TASK-017 / TASK-012 へ。
+
+### TASK-012 — DONE（実装・自動テストまで。実機/本番HTTPSは NOT_RUN）
+- 要件 / AC: REQ-GM-004（失敗・再試行）、REQ-SEC-001〜003（制限・公開条件の実装面）、REQ-UI-001（Error 導線）。
+- 変更ファイル:
+  - frontend: `ErrorScreen` 再試行、`microphone` track ended、`amivoice` MIC_ENDED、App 接続、テスト
+  - backend: `client_ip` + `TRUST_PROXY`、`STATIC_DIR` 静的配信、`pyproject` build-system、テスト
+  - `Dockerfile`、`.dockerignore`、`.github/workflows/ci.yml`、`docs/ops/USAGE_MONITORING.md`、README、`.env.example`、e2e Playwright CI対応
+- 実行コマンドと結果:
+  - `frontend` typecheck / **270 passed** / （build は前回相当）
+  - `backend` **106 passed**
+  - `e2e` **9 passed**
+  - `validate_specs.py` PASS
+  - `docker build`: 本機に docker コマンド無し → **NOT_RUN**（Dockerfile は追加済み）
+- 未検証: iOS Safari / Android Chrome 実機、本番 HTTPS WebSocket、Fly.io Origin、マイクインジケータ消灯の実機、Docker イメージ実ビルド。公開デプロイは許可後。
+- 次: TASK-016、TASK-017残。
+
+### TASK-017 — IN_PROGRESS
+- 要件 / AC: AC-CT-001-01（比較・審査観点）、AC-CT-003 の草稿部分（デモ・公開は未）。
+- 変更ファイル: `docs/EVIDENCE.md`（応募記事・類似プロダクト比較）、`docs/article-draft.md`（Zenn向け草稿）。
+- 完了: 競合/応募記事の比較表、独自性を主張しすぎない注意、審査観点と実装の対応、記事構成と再現手順・制限の草稿。
+- **残り（所有者）**: 30〜60秒デモ収録、実AmiVoiceで10種以上の発話・時間切れ・明示終了を EVIDENCE に記録、記事の埋め込みと公開前チェックリスト。追加実APIは再許可が必要。
+- 次: デモ許可が出たら収録手順を支援。並行して TASK-016。
 
 ## 実行記録テンプレート
 - Task / Status: TODO | IN_PROGRESS | BLOCKED | DONE

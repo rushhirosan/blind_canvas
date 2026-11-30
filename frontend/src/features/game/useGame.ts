@@ -22,7 +22,7 @@ export function errorFromEvent(event: Extract<SpeechEvent, { type: 'error' }>): 
   const kind: ErrorKind =
     event.code === 'MIC_DENIED'
       ? 'mic_denied'
-      : event.code === 'MIC_UNSUPPORTED'
+      : event.code === 'MIC_UNSUPPORTED' || event.code === 'MIC_ENDED'
         ? 'mic_unsupported'
         : /^(UPSTREAM_|BUDGET_|RATE_|CAPACITY|PROVIDER_)/.test(event.code)
           ? 'api'
@@ -100,7 +100,11 @@ export function useGame(deps: GameDeps, createAdapter: (mode: InputMode) => Spee
   }, []);
 
   const requestFinish = useCallback(() => {
-    dispatch({ type: 'REQUEST_FINISH', sessionId: stateRef.current.sessionId });
+    dispatch({
+      type: 'REQUEST_FINISH',
+      sessionId: stateRef.current.sessionId,
+      now: performance.now(),
+    });
   }, []);
 
   const abort = useCallback(() => {

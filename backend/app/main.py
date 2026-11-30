@@ -1,8 +1,11 @@
 import logging
 import time
 from collections.abc import Callable
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.speech import router as speech_router
 from app.config import Settings, load_settings
@@ -19,6 +22,33 @@ def _configure_logging() -> None:
         handler.setFormatter(logging.Formatter("%(levelname)s:     %(name)s %(message)s"))
         logger.addHandler(handler)
     logger.setLevel(logging.INFO)
+
+
+def _mount_static(app: FastAPI, static_dir: str) -> None:
+    """本番用: Vite ビルド成果物を同一オリジンで配信する（ARCHITECTURE / TASK-012）。"""
+    root = Path(static_dir).resolve()
+    if not root.is_dir():
+        raise FileNotFoundError(f"STATIC_DIR does not exist: {static_dir}")
+
+    assets = root / "assets"
+    if assets.is_dir():
+        app.mount("/assets", StaticFiles(directory=assets), name="assets")
+
+    worklets = root / "worklets"
+    if worklets.is_dir():
+        app.mount("/worklets", StaticFiles(directory=worklets), name="worklets")
+
+    @app.get("/")
+    def index() -> FileResponse:
+        return FileResponse(root / "index.html")
+
+    @app.get("/{full_path:path}")
+    def spa(full_path: str) -> FileResponse:
+        # API / WS 以外の未知パスは SPA の index へ（存在ファイルがあればそれを返す）。
+        candidate = root / full_path
+        if full_path and candidate.is_file() and root in candidate.resolve().parents:
+            return FileResponse(candidate)
+        return FileResponse(root / "index.html")
 
 
 def create_app(
@@ -41,6 +71,10 @@ def create_app(
         return {"status": "ok", "speechProvider": settings.speech_provider}
 
     app.include_router(speech_router)
+
+    if settings.static_dir:
+        _mount_static(app, settings.static_dir)
+
     return app
 
 

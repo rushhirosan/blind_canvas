@@ -22,12 +22,18 @@ const DIFFICULTIES: Difficulty[] = (['easy', 'normal', 'hard', 'expert'] as cons
 );
 const RANDOM = 'random';
 
+/** 公開版の既定は音声。サーバが非対応のときだけテキスト（ADR-010 / TASK-015）。 */
+export function defaultInputMode(speechProvider: SpeechProviderStatus): InputMode {
+  return speechProvider === 'amivoice' ? 'voice' : 'text';
+}
+
 /** S02 Settings。P0はClassicのみ。未実装モード・ステージは表示しない。 */
 export function SettingsScreen({ speechProvider, onStart, onBack }: Props) {
   const voiceAvailable = speechProvider === 'amivoice';
-  const [inputMode, setInputMode] = useState<InputMode>('text');
+  // null = 未選択。サーバ結果が分かるまでは既定（ADR-010）に従う。手動切替後は上書きしない。
+  const [inputMode, setInputMode] = useState<InputMode | null>(null);
   const [consented, setConsented] = useState(false);
-  const mode: InputMode = voiceAvailable ? inputMode : 'text';
+  const mode: InputMode = voiceAvailable ? (inputMode ?? 'voice') : 'text';
   // 既定は Normal。該当ステージがない間は提供中の最初の難易度にする。
   const [difficulty, setDifficulty] = useState<Difficulty>(
     DIFFICULTIES.includes('normal') ? 'normal' : (DIFFICULTIES[0] ?? 'normal'),

@@ -68,7 +68,7 @@ describe('REQ-GM-003 終了を一度だけ実行する', () => {
   it('AC-GM-003-01: 期限到来と終了操作が同時でもFINALIZINGは一度だけ', () => {
     const s = run([
       { type: 'TICK', now: T0 + 60_000 },
-      { type: 'REQUEST_FINISH', sessionId: 1 },
+      { type: 'REQUEST_FINISH', sessionId: 1, now: T0 + 5000 },
       { type: 'TICK', now: T0 + 61_000 },
     ], toPlaying());
     expect(s.phase).toBe('FINALIZING');
@@ -96,12 +96,17 @@ describe('REQ-GM-003 終了を一度だけ実行する', () => {
   });
 
   it('ENDEDで採点してRESULT、終了待ちタイムアウトは不完全として扱う', () => {
-    const finalizing = run([final(1, '丸'), { type: 'REQUEST_FINISH', sessionId: 1 }], toPlaying());
+    const finalizing = run([final(1, '丸'), { type: 'REQUEST_FINISH', sessionId: 1, now: T0 + 5000 }], toPlaying());
     const ended = reduce(finalizing, { type: 'ENDED', sessionId: 1 });
     expect(ended.phase).toBe('RESULT');
-    expect(ended.result).toMatchObject({ incomplete: false, reason: 'button', score: { score: 1 } });
+    expect(ended.result).toMatchObject({
+      incomplete: false,
+      reason: 'button',
+      score: { score: 1 },
+      elapsedMs: 5000,
+    });
     const timeout = reduce(finalizing, { type: 'FINALIZE_TIMEOUT', sessionId: 1 });
-    expect(timeout.result).toMatchObject({ incomplete: true, reason: 'timeout' });
+    expect(timeout.result).toMatchObject({ incomplete: true, reason: 'timeout', elapsedMs: 5000 });
   });
 
   it('PLAYING中はENDEDを無視する', () => {
@@ -278,7 +283,7 @@ describe('REQ-CM-004 全消去の確認', () => {
   });
 
   it('終了処理に入ると確認は破棄される', () => {
-    const s = reduce(withShape(), { type: 'REQUEST_FINISH', sessionId: 1 });
+    const s = reduce(withShape(), { type: 'REQUEST_FINISH', sessionId: 1, now: T0 + 5000 });
     expect(s.pendingClear).toBeNull();
   });
 });
@@ -298,7 +303,7 @@ describe('REQ-GM-004 セッション分離と失敗', () => {
   });
 
   it('旧セッションのENDED/FAILも無視する', () => {
-    const finalizing = run([{ type: 'REQUEST_FINISH', sessionId: 1 }], toPlaying());
+    const finalizing = run([{ type: 'REQUEST_FINISH', sessionId: 1, now: T0 + 5000 }], toPlaying());
     expect(reduce(finalizing, { type: 'ENDED', sessionId: 0 }).phase).toBe('FINALIZING');
     expect(
       reduce(finalizing, { type: 'FAIL', sessionId: 0, error: { kind: 'connection', message: 'x' } }).phase,

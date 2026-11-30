@@ -8,7 +8,12 @@ const utterances: string[] = JSON.parse(
 
 async function startGame(page: import('@playwright/test').Page) {
   await page.goto('/');
+  // 初回チュートリアルをスキップ（TASK-015）。mock経路を明示する（既定は音声）。
+  await page.evaluate(() => localStorage.setItem('blind-canvas:howto-seen', '1'));
+  await page.reload();
   await page.getByRole('button', { name: 'Play' }).click();
+  // health 取得前でもテキストは選べる。既定音声に上書きされないことを兼ねて明示選択。
+  await page.getByRole('radio', { name: 'テキスト入力（練習・開発用）' }).check();
   // 既定は Normal。house-01 の発話列で100点にするため Easy のお題を明示する。
   await page.getByRole('radio', { name: 'Easy' }).check();
   await page.getByLabel('お題').selectOption('house-01');
@@ -76,11 +81,29 @@ test('理解できない発話は作品を変えず、文字で通知する。�
 
 test('描画時間を75秒にするとCustomと表示される（AC-GM-002-01）', async ({ page }) => {
   await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('blind-canvas:howto-seen', '1'));
+  await page.reload();
   await page.getByRole('button', { name: 'Play' }).click();
   const slider = page.getByRole('slider');
   await slider.fill('75');
   await expect(page.getByText('Custom')).toBeVisible();
   await expect(page.getByText('75秒')).toBeVisible();
+});
+
+test('初回は遊び方を確認してから設定へ進める（AC-UI-003-01）', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.removeItem('blind-canvas:howto-seen'));
+  await page.reload();
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect(page.getByRole('heading', { name: '遊び方' })).toBeVisible();
+  await expect(page.getByText('1回の発話で1つの指示だけ')).toBeVisible();
+  await page.getByRole('button', { name: '設定へ進む' }).click();
+  await expect(page.getByRole('heading', { name: '設定' })).toBeVisible();
+  // 音声が既定（ADR-010）。同意なしでは進めない。
+  const voice = page.getByRole('radio', { name: '音声（マイク）' });
+  await expect(voice).toBeEnabled({ timeout: 10_000 });
+  await expect(voice).toBeChecked();
+  await expect(page.getByRole('button', { name: '次へ' })).toBeDisabled();
 });
 
 test('中断するとマイク・接続を解放して設定へ戻る', async ({ page }) => {

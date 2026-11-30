@@ -4,17 +4,28 @@ Don't draw. Just talk.
 
 お題の絵を見ながら、図形・色・位置・大きさを**声だけ**で指示して再現する日本語Webゲーム。作った絵は最後まで見えず、結果発表で正解とのギャップと点数を楽しみます。Zennfes Autumn 2026（AmiVoice 日常部門）向け。
 
-## 現在の状態（2026-11-28）
+## 現在の状態（2026-12-01）
 
-- **Classicモード**が「テキスト入力（mock・練習/開発用）」と「マイク音声（AmiVoice実API）」の両方で、設定 → 準備 → 描画 → 採点 → 結果 → 再挑戦まで完結します（TASK-001〜009、014）。
-- 公開ステージは7問です（Easy 5・Normal 2）。設定の既定は Normal・60秒です。
-- **未実装（P0）**: 初回チュートリアル、結果PNG共有、音声を既定入力にする、Docker/本番配信/CI、実機（iOS/Android）確認。詳細は [docs/HANDOFF.md](docs/HANDOFF.md) と [docs/TASKS.md](docs/TASKS.md)。
-- コードはブランチ `feature/classic-voice-mvp` にあります。TASK-001〜009はローカルコミット済み、TASK-014は未コミットです（pushは所有者の明示許可後）。
-- **所有者決定（2026-11-28、[ADR-010](docs/adr/ADR-010.md)）**: 公開版の既定入力は音声（UI変更はTASK-015で実装予定。現在の既定はテキスト）／Mockは開発・テスト用／開始前にAmiVoiceへ音声を送信しない／nolog維持／回転文法・複数命令は保留。
+- **Classic**がテキスト（mock）とマイク音声（AmiVoice）で、遊び方 → 設定 → 準備 → 描画 → 採点 → 結果（PNG共有）→ 再挑戦まで完結（TASK-001〜009、014、015）。
+- 公開ステージは7問（Easy 5・Normal 2）。既定は **音声入力**（サーバが `amivoice` のとき）／ Normal・60秒。
+- **TASK-012（実装分）**: エラー再試行、マイク track 終了検知、Docker＋静的配信、`TRUST_PROXY`、GitHub Actions CI、使用量監視手順。
+- **未完了（P0）**: 実機（iOS Safari / Android）確認、本番 HTTPS 上の WebSocket 確認、競合記事のデモ収録・人の声10種記録（TASK-017残）、第三者プレイテスト（TASK-016）、公開・応募（TASK-013）。
+- コードはブランチ `feature/classic-voice-mvp`。**push・公開・課金は所有者の明示許可後**。
+- 記事草稿: [docs/article-draft.md](docs/article-draft.md) ／ 比較調査: [docs/EVIDENCE.md](docs/EVIDENCE.md)
+
+## 確認済み / 未確認の環境
+
+| 環境 | 状態 |
+|---|---|
+| デスクトップ Chrome（ローカル・E2E） | 確認済み（mock / 疑似マイク） |
+| 実マイク（所有者・基本プレイ） | 確認済み（件数・認識率は未記録） |
+| iOS Safari / Android Chrome | **未確認（NOT_RUN）** |
+| Docker 同一オリジン起動 | 実装済み。イメージビルドの CI 外手動確認は任意 |
+| 本番 HTTPS + WebSocket（Fly.io 等） | **未確認（デプロイは許可後）** |
 
 ## 前提
 
-- Node.js 24系、Python 3.11+（開発確認は 3.12）、Google Chrome（E2E用）
+- Node.js 24系、Python 3.11+（開発確認は 3.12）、Google Chrome（ローカル E2E）
 - 音声を使う場合: AmiVoice APIキー（バックエンドの `.env` にのみ設定）
 
 ## セットアップ（初回のみ）
@@ -45,7 +56,7 @@ uvicorn app.main:app --port 8000          # GET /api/health → speechProvider: 
 cd frontend && npm run dev                # http://localhost:5173（/api,/ws は8000へ中継）
 ```
 
-画面の「入力方法」は「テキスト入力（練習・開発用）」になります。発話をテキスト欄に入力します（例: 「中央に赤い丸を描いて」「完成」）。マイクは使わず、音声はどこにも送信されません。
+サーバが mock のときはテキスト入力になります。発話例: 「中央に赤い丸を描いて」「完成」。
 
 ### B. 音声（AmiVoice実API）
 
@@ -57,67 +68,71 @@ cp ../.env.example .env                   # .env は .gitignore 済み
 # .env を編集（キーはチャットやコミットに貼らない）:
 #   SPEECH_PROVIDER=amivoice
 #   AMIVOICE_API_KEY=<発行したAPIキー>
-#   AMIVOICE_WS_URL=wss://acp-api.amivoice.com/v1/nolog/   # 末尾の / が必須（ログ保存なし）
+#   AMIVOICE_WS_URL=wss://acp-api.amivoice.com/v1/nolog/   # 末尾の / が必須
 . .venv/bin/activate
-uvicorn app.main:app --port 8000 --env-file .env          # .env を変えたら再起動
+uvicorn app.main:app --port 8000 --env-file .env
 curl localhost:8000/api/health            # → "speechProvider":"amivoice"
 ```
 
 別ターミナルで `cd frontend && npm run dev`。
 
 - `SPEECH_PROVIDER=amivoice` でキー未設定、または上流URLが `.../nolog/` でない場合は**起動に失敗**します。
-- 8000番で `{"detail":"Not Found"}` と出るのは `/` を開いたときの正常な応答です（画面は 5173 番）。
-- 実APIは**課金対象**です（ログ保存なし 0.04125円/秒（税込）、毎月60分無料。クーポン適用範囲は所有者がダッシュボードで確認）。追加の実API試験は所有者の許可後にのみ行ってください。
-- 任意: `AMIVOICE_PROFILE_WORDS="中央 ちゅうおう|水色 みずいろ"` でセッション限定の単語登録（既定は無効。効果は未確認）。
-- バックエンドのログ（`blind_canvas.relay`）にはセッション開始/終了・音声秒数・コードのみを出力し、音声・文字起こし・キーは出しません。
+- 実APIは**課金対象**です。追加の実API試験は所有者の許可後のみ。
+- 使用量監視: [docs/ops/USAGE_MONITORING.md](docs/ops/USAGE_MONITORING.md)
+
+### C. Docker（同一オリジン・静的配信）
+
+```bash
+docker build -t blind-canvas .
+docker run --rm -p 8000:8000 \
+  -e SPEECH_PROVIDER=mock \
+  -e ALLOWED_ORIGINS=http://localhost:8000 \
+  blind-canvas
+# → http://localhost:8000
+```
+
+AmiVoice を使う場合は実行時にキーを渡し、`ALLOWED_ORIGINS` を公開 Origin に合わせる。逆プロキシ背後では `TRUST_PROXY=1`（信頼できる入口でのみ）。
 
 ### 実際に音声でプレイする
 
-1. 上記Bでバックエンドとフロントを起動し、http://localhost:5173 を開く（マイクはlocalhostまたはHTTPSのみ）。
-2. 「Play」→「入力方法」で「音声（マイク）」を選び、外部送信への同意にチェック →「次へ」。
-3. ブラウザのマイク許可を「許可」→「準備完了」を確認して「開始」。
-4. お題を見ながら、日本語で**1回に1つずつ**話す。例:
-   「中央に赤い丸を描いて」「その上に青い三角形」「右上に小さな黄色い丸」「最後の丸を少し小さくして」「戻す」「全部消して」（→「はい」）「完成」。
-5. 「認識中: …」（途中結果。作品は変わらない）が出て、発話が確定すると「〜を追加しました」と通知される。聞き取れないときは「認識できませんでした」と出るので言い直す。
-6. 「完成」と言う、または「完成して終了」ボタン／時間切れで採点され、結果画面で正解と作品を比較できる。
+1. B または C で起動し、マイクが使える Origin（localhost または HTTPS）を開く。
+2. 初回は「遊び方」→「設定へ進む」。音声既定なら同意チェック →「次へ」。
+3. マイク許可 →「開始」。**1回に1つずつ**話す。
+4. 「完成」またはボタン／時間切れで結果。結果画像の保存が可能（不完全結果は共有不可）。
 
 ## テスト
 
 ```bash
-cd frontend && npm run typecheck && npm test && npm run build     # 198 passed
-cd backend && . .venv/bin/activate && python -m pytest            # 93 passed
-cd e2e && npx playwright test                                      # 8 passed（要Chrome）
-python3 scripts/validate_specs.py                                  # 仕様キットの静的検証（要 jsonschema, pyyaml）
+cd frontend && npm run typecheck && npm test && npm run build
+cd backend && . .venv/bin/activate && python -m pytest
+cd e2e && npx playwright test                                      # ローカルは Chrome
+python3 scripts/validate_specs.py
 ```
 
-- E2Eは疑似マイク＋fake AmiVoiceを使い、実API・APIキー・外部ネットワークを使いません。専用ポート（フロント5174・バックエンド8100・fake 8765）なので開発サーバ（5173/8000）と共存できます。
-- 実API疎通スクリプト（**課金対象・要許可**）: `cd backend && python -m tools.real_api_smoke --i-understand-this-calls-the-real-api --url ws://localhost:8010/ws/speech <16kHz mono WAV>`
+- CI: `.github/workflows/ci.yml`（frontend / backend / specs / e2e with Chromium）
+- E2Eは疑似マイク＋fake AmiVoice。実API・外部ネットワーク不使用。
 
 ## ディレクトリ
 
 ```
-frontend/   React + TypeScript + Vite（domain=純粋ロジック, features=ゲーム/音声, app=画面）
-backend/    FastAPI（/ws/speech 中継、制限、AmiVoice上流）
+frontend/   React + TypeScript + Vite
+backend/    FastAPI（/ws/speech 中継、制限、静的配信オプション）
 e2e/        Playwright
-contracts/  JSON Schema（ステージ、内部WebSocket契約）
-docs/       仕様・タスク・引き継ぎ
+Dockerfile  単一コンテナ（フロント dist + API）
+docs/       仕様・タスク・記事草稿・EVIDENCE
 ```
 
 ## ドキュメント
 
-- **[引き継ぎ書（Cursor向け）](docs/HANDOFF.md)** — 現状・差異・課題・次のタスク・再開手順
-- [実装タスクと実行記録](docs/TASKS.md)
-- [目的・成功指標](docs/PRODUCT.md) / [仕様の入口](docs/SPEC.md) / [検証](docs/ACCEPTANCE.md)
-- [コンテスト・体験検証](docs/specs/CONTEST.md) / [成果記録](docs/EVIDENCE.md)
-- [仕様更新の履歴](docs/CHANGELOG.md) / [開始用プロンプト](START_HERE.md)
+- **[引き継ぎ書](docs/HANDOFF.md)** — 現状・差異・次タスク
+- [実装タスク](docs/TASKS.md) / [記事草稿](docs/article-draft.md) / [成果記録](docs/EVIDENCE.md)
+- [目的](docs/PRODUCT.md) / [仕様](docs/SPEC.md) / [検証](docs/ACCEPTANCE.md)
+- [使用量監視](docs/ops/USAGE_MONITORING.md)
 
-開発エージェント用: Claude Code は `CLAUDE.md`（`AGENTS.md` をimport）、Cursor は `AGENTS.md` と `.cursor/rules` を使用。Skillsは `.claude/skills/` に一元化。User Rulesは任意で `docs/CURSOR_USER_RULES.md` を手動設定。
-
-リリース前チェック: チャットで `/release`、または `./scripts/release.sh`（`--ship` で main へ自動コミット＋push。デプロイは TASK-012 未整備）。
+リリース前: `/release` または `./scripts/release.sh`（公開デプロイは所有者承認後）。
 
 ## 公式資料
 
 - https://docs.amivoice.com/llms.txt
 - https://acp.amivoice.com/amivoice_api/price/
 - https://zenn.dev/contests/zennfes-autumn-2026-amivoice
-- https://cursor.com/docs/rules / https://code.claude.com/docs/en/skills

@@ -83,7 +83,14 @@ export class AmiVoiceSpeechAdapter implements SpeechAdapter {
     this.state = 'preparing';
     try {
       // マイク許可を先に得る。start までは取得した音声を捨てる（送信しない）。
-      const mic = await this.deps.openMicrophone((chunk) => this.onChunk(chunk));
+      // track 終了（権限取消・デバイス切断）はゲームを失敗扱いにする（GAME.md 11 / TASK-012）。
+      const mic = await this.deps.openMicrophone((chunk) => this.onChunk(chunk), {
+        onTrackEnded: () =>
+          this.fail(
+            'MIC_ENDED',
+            'マイクが切断されました。ブラウザのサイト設定と接続を確認してもう一度お試しください',
+          ),
+      });
       if (this.disposed) {
         mic.close();
         return;

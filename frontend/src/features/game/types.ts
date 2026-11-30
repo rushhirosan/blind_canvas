@@ -40,6 +40,8 @@ export type GameResult = {
   /** 終了待ちのタイムアウト等で通信が不完全だった場合 true（通常スコアとして保存・共有しない） */
   incomplete: boolean;
   reason: FinalizeReason | 'timeout';
+  /** 描画開始から終了操作までの経過(ms)。点数には加えない（SCORING 7.3）。 */
+  elapsedMs: number;
 };
 
 export type GameState = {
@@ -53,6 +55,10 @@ export type GameState = {
   artwork: Artwork;
   /** performance.now() 基準の描画期限(ms) */
   deadline: number | null;
+  /** performance.now() 基準の描画開始時刻。結果のタイム表示用。 */
+  startedAt: number | null;
+  /** FINALIZING に入った時刻。経過時間の算出に使う。 */
+  endedAt: number | null;
   partialText: string;
   transcripts: TranscriptEntry[];
   notice: Notice | null;
@@ -94,7 +100,7 @@ export type GameAction =
   | { type: 'FINAL'; sessionId: number; segmentId: number; text: string; now: number }
   | { type: 'TICK'; now: number }
   | { type: 'CONFIRM_CLEAR'; sessionId: number; answer: boolean; now: number }
-  | { type: 'REQUEST_FINISH'; sessionId: number }
+  | { type: 'REQUEST_FINISH'; sessionId: number; now: number }
   | { type: 'ENDED'; sessionId: number }
   | { type: 'FINALIZE_TIMEOUT'; sessionId: number }
   | { type: 'FAIL'; sessionId: number; error: GameError }

@@ -36,6 +36,10 @@ class Settings:
     prepare_idle_seconds: float = 120.0
     upstream_start_timeout: float = 10.0
     finalize_timeout: float = 5.0
+    # 信頼できる逆プロキシ直後でのみ True。X-Forwarded-For の先頭をクライアントIPにする。
+    trust_proxy: bool = False
+    # 本番の静的フロント配信ディレクトリ（未設定なら API のみ）。
+    static_dir: str = ""
 
 
 def _int_env(name: str, default: int) -> int:
@@ -87,6 +91,9 @@ def load_settings() -> Settings:
         if not ws_url.startswith("wss://") or not ws_url.endswith("/nolog/"):
             raise ConfigError("AMIVOICE_WS_URL must be a wss:// '/nolog/' endpoint (trailing slash required)")
 
+    trust_raw = os.environ.get("TRUST_PROXY", "").strip().lower()
+    trust_proxy = trust_raw in ("1", "true", "yes", "on")
+
     return Settings(
         speech_provider=provider,
         allowed_origins=tuple(o.strip() for o in origins.split(",") if o.strip()),
@@ -100,4 +107,6 @@ def load_settings() -> Settings:
         amivoice_segmenter_properties=segmenter_properties,
         max_games_per_hour=_int_env("MAX_GAMES_PER_HOUR", 10),
         max_sessions_per_ip=_int_env("MAX_SESSIONS_PER_IP", 1),
+        trust_proxy=trust_proxy,
+        static_dir=os.environ.get("STATIC_DIR", "").strip(),
     )

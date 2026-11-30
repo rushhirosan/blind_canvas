@@ -20,7 +20,12 @@ const state = (incomplete: boolean): GameState => ({
   phase: 'RESULT',
   stage,
   artwork: { ...emptyArtwork(), shapes: player },
-  result: { score: scoreArtwork(stage.shapes, player), incomplete, reason: incomplete ? 'timeout' : 'button' },
+  result: {
+    score: scoreArtwork(stage.shapes, player),
+    incomplete,
+    reason: incomplete ? 'timeout' : 'button',
+    elapsedMs: 42_000,
+  },
 });
 
 describe('S06 Result', () => {
@@ -33,11 +38,15 @@ describe('S06 Result', () => {
     for (const label of ['図形の一致', '位置', 'サイズ', '色', '向き']) expect(html).toContain(label);
     expect(html).toContain('正解3個中2個に対応しました');
     expect(html).toContain('もう一度');
+    expect(html).toContain('aria-label="タイム 42秒"');
+    expect(html).toContain('結果画像を保存');
     expect(html).not.toContain('通信不完全');
   });
 
-  it('終了待ちタイムアウトの結果は通信不完全と明記する', () => {
+  it('終了待ちタイムアウトの結果は通信不完全と明記し、共有ボタンを無効化する', () => {
     const html = renderToStaticMarkup(<ResultScreen state={state(true)} onRetry={() => {}} onHome={() => {}} />);
     expect(html).toContain('通信不完全');
+    expect(html).toContain('disabled');
+    expect(html).toContain('通常の結果画像として共有できません');
   });
 });

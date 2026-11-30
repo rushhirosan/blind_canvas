@@ -1,0 +1,17 @@
+.git
+.github
+.env
+.env.*
+**/.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/playwright-report
+**/test-results
+**/.DS_Store
+archive
+docs
+e2e
+*.md
+!README.md
