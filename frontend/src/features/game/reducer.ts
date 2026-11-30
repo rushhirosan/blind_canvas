@@ -1,6 +1,6 @@
 import { emptyArtwork } from '../../domain/artwork';
 import { parseConfirmation } from '../../domain/commands/parser';
-import { coachRejectedCommand, isHoldableIncomplete } from './coach';
+import { coachRejectedCommand, isHoldableIncomplete, shouldAwaitStopWord } from './coach';
 import type {
   FinalizeReason,
   GameAction,
@@ -120,8 +120,8 @@ function applyInterpretation(
     }
     return cleared;
   }
-  // rejected
-  if (isHoldableIncomplete(outcome.message) && text.length <= MAX_PENDING_UTTERANCE) {
+  // rejected（完成文の色/図形欠落は hold せず通常拒否）
+  if (isHoldableIncomplete(outcome.message, text) && text.length <= MAX_PENDING_UTTERANCE) {
     return holdIncomplete(state, text);
   }
   const tip = coachRejectedCommand(text, outcome.message);
@@ -257,22 +257,32 @@ export function createGameReducer(deps: GameDeps) {
           });
         }
         // AmiVoiceの途中確定対策: 未完了断片があれば連結して再解釈（REQ-SP-003 の final のみ適用は維持）。
+        // 音声モードは「書いて／あります」等のストップワードまで成功でも待つ（誤反映防止）。
         const pending = base.pendingUtterance;
         const combined = pending ? `${pending}${text}` : text;
         const combinedOutcome = deps.interpret(base.artwork, combined);
         if (combinedOutcome.kind !== 'rejected') {
+          if (shouldAwaitStopWord(base.inputMode, combined, combinedOutcome)) {
+            return holdIncomplete(base, combined);
+          }
           return applyInterpretation(base, combined, combinedOutcome, action.now);
         }
         if (pending) {
           // 連結では解けない → 新発話単独を試す（断片を捨てて「完成」等へ切り替え）
           const alone = deps.interpret(base.artwork, text);
           if (alone.kind !== 'rejected') {
+            if (shouldAwaitStopWord(base.inputMode, text, alone)) {
+              return holdIncomplete(base, text);
+            }
             return applyInterpretation(base, text, alone, action.now);
           }
-          if (isHoldableIncomplete(combinedOutcome.message) && combined.length <= MAX_PENDING_UTTERANCE) {
+          if (
+            isHoldableIncomplete(combinedOutcome.message, combined) &&
+            combined.length <= MAX_PENDING_UTTERANCE
+          ) {
             return holdIncomplete(base, combined);
           }
-          if (isHoldableIncomplete(alone.message) && text.length <= MAX_PENDING_UTTERANCE) {
+          if (isHoldableIncomplete(alone.message, text) && text.length <= MAX_PENDING_UTTERANCE) {
             return holdIncomplete(base, text);
           }
           // どちらも不完全でなければ連結文を拒否表示

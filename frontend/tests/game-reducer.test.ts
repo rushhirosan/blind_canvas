@@ -188,12 +188,55 @@ describe('途中確定断片の連結（AmiVoice VAD）', () => {
     expect(s.transcripts[0]?.status).toBe('rejected');
   });
 
+  it('完成文の色欠落は続き待ちにせず拒否する', () => {
+    const s = realRun([final(1, '左に縦長の線があります。')], realPlaying());
+    expect(s.pendingUtterance).toBeNull();
+    expect(s.notice?.kind).toBe('error');
+    expect(s.notice?.text).toMatch(/色を指定/);
+    expect(s.transcripts[0]?.status).toBe('rejected');
+  });
+
   it('四角の同音誤認識「資格」は受理する', () => {
     const s = realRun([final(1, '真ん中にベージュの資格を描いて')], realPlaying());
     expect(s.pendingUtterance).toBeNull();
     expect(s.artwork.shapes).toHaveLength(1);
     expect(s.artwork.shapes[0]).toMatchObject({ type: 'rectangle', color: 'beige' });
     expect(s.notice?.kind).toBe('success');
+  });
+
+  const voicePlaying = (): GameState =>
+    realRun([
+      { type: 'OPEN_CONFIG' },
+      { type: 'BEGIN', sessionId: 1, config, stage, inputMode: 'voice' },
+      { type: 'READY', sessionId: 1 },
+      { type: 'START', sessionId: 1 },
+      { type: 'STARTED', sessionId: 1, now: T0 },
+    ]);
+
+  it('音声: ストップワード前の「緑の丸の」は反映せず待つ', () => {
+    const mid = realRun([final(1, '緑の丸の')], voicePlaying());
+    expect(mid.pendingUtterance).toBe('緑の丸の');
+    expect(mid.artwork.shapes).toHaveLength(0);
+    expect(mid.notice?.kind).toBe('info');
+  });
+
+  it('音声: 待ち断片と続きを連結して名前付き相対を適用する', () => {
+    const base = realRun([final(1, '下に緑の丸があります。')], voicePlaying());
+    expect(base.artwork.shapes).toHaveLength(1);
+    const mid = realRun([final(2, '緑の丸の')], base);
+    expect(mid.pendingUtterance).toBe('緑の丸の');
+    expect(mid.artwork.shapes).toHaveLength(1);
+    const s = realRun([final(3, '上に黄色い丸があります。')], mid);
+    expect(s.pendingUtterance).toBeNull();
+    expect(s.artwork.shapes).toHaveLength(2);
+    expect(s.artwork.shapes[1]).toMatchObject({ type: 'circle', color: 'yellow' });
+    expect(s.artwork.shapes[1]!.y).toBeLessThan(s.artwork.shapes[0]!.y);
+  });
+
+  it('音声: 「あります」付きは即時反映する', () => {
+    const s = realRun([final(1, '真ん中に赤い丸があります。')], voicePlaying());
+    expect(s.pendingUtterance).toBeNull();
+    expect(s.artwork.shapes).toHaveLength(1);
   });
 });
 

@@ -194,6 +194,18 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 - 変更: `commands/{types,parser,apply}.ts`、`coach.ts`、`docs/specs/COMMANDS.md`、parser/apply/coach テスト。
 - 検証: `npm run typecheck` 成功 / `npm test` 226 passed。実マイクは NOT_RUN（フロント再読込後）。
 
+### 完成文の色欠落を続き待ちにしない（2026-12-01、実マイク）
+- 症状: 「左に縦長の線があります」が色なし拒否なのに「続きを話してください」になりループする。
+- 対応: `looksCompleteUtterance` で述語・依頼付きは hold 対象外。断片（真ん中に等）の連結は維持。
+- 変更: `features/game/{coach,reducer}.ts`、coach/reducer テスト。
+- 検証: `npm run typecheck` 成功 / `npm test` 253 passed。
+
+### 音声ストップワード待ち＋範囲外ヒント（2026-12-01）
+- 症状: 「緑の丸の」が即反映／「黄の上に赤」が範囲外なのに名前付き相対のヒント。
+- 対応: voice のみ、applied でも書いて/あります等まで hold。範囲外は下から小さい丸を積むヒント。text は従来どおり。
+- 変更: `features/game/{coach,reducer}.ts`、テスト。
+- 検証: `npm run typecheck` 成功 / `npm test` 258 passed。
+
 ### 「大きく書いて」複数命令誤拒否（2026-11-30、実マイク）
 - 要件 / AC: REQ-CM-001（1確定発話=1命令。追加の大きさ同義語）。
 - 症状: 「下に灰色の丸を大きく書いて／変えて」が「複数の指示は1回ずつ」で拒否。途中確定の「下にグレーの」「真ん中に」は図形不足で拒否（segmenter 調整済み、体感は未再確認）。

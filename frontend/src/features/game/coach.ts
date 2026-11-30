@@ -1,9 +1,58 @@
+import {
+  FINISH_PHRASES,
+  NO_PHRASES,
+  UNDO_PHRASES,
+  YES_PHRASES,
+} from '../../domain/commands/lexicon';
+import type { InputMode, Interpretation } from './types';
+
+const normalizeUtterance = (utterance: string): string =>
+  utterance
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\s、。．,.!?！？「」『』・…~〜]/g, '');
+
+/**
+ * 述語・依頼・編集語尾で言い切った完成文か。
+ * AmiVoiceの途中確定では、未完成なら次 final まで待って連結する。
+ */
+export function looksCompleteUtterance(utterance: string): boolean {
+  const t = normalizeUtterance(utterance);
+  if (t === '') return false;
+  if (UNDO_PHRASES.has(t) || FINISH_PHRASES.has(t) || YES_PHRASES.has(t) || NO_PHRASES.has(t)) {
+    return true;
+  }
+  if (/^(全部|全て|すべて)消して$/.test(t)) return true;
+  return /(ありますよ|あります|あるよ|ある|です|だよ|描いて|描く|書いて|ください|下さい|お願いします|お願い|して|しろ|へ)$/.test(
+    t,
+  );
+}
+
+/**
+ * 音声モードで、パース成功でもストップワード待ちにするか。
+ * テキスト入力は従来どおり即時適用。finish/confirm は outcome 側で即時。
+ */
+export function shouldAwaitStopWord(
+  inputMode: InputMode,
+  utterance: string,
+  outcome: Interpretation,
+): boolean {
+  if (inputMode !== 'voice') return false;
+  if (outcome.kind !== 'applied') return false;
+  if (looksCompleteUtterance(utterance)) return false;
+  return utterance.trim().length <= 40;
+}
+
 /**
  * 途中確定の断片として次発話と繋ぐ候補か（色/図形欠落の missing_field）。
- * 未知語・複数命令などは対象外（推測で繋げない）。
+ * 未知語・複数命令・完成文は対象外（推測で繋げない／色欠落は拒否で伝える）。
  */
-export function isHoldableIncomplete(message: string): boolean {
-  return message.includes('図形の種類を指定') || message.includes('色を指定してください');
+export function isHoldableIncomplete(message: string, utterance = ''): boolean {
+  if (!(message.includes('図形の種類を指定') || message.includes('色を指定してください'))) {
+    return false;
+  }
+  if (utterance !== '' && looksCompleteUtterance(utterance)) return false;
+  return true;
 }
 
 /**
@@ -24,6 +73,10 @@ export function coachRejectedCommand(utterance: string, message: string): string
     message.includes('複数の指示')
   ) {
     return '1回の発話に図形は1つだけ。句点で区切らず、「左に黒い縦の線」のように1つで言い切ってください';
+  }
+
+  if (message.includes('描画範囲')) {
+    return '上方向に空きがありません。下から小さい丸を積むか、「その上に小さい〜」でサイズを下げてください（例: 下に緑の丸→その上に小さい黄色い丸→その上に小さい赤い丸）';
   }
 
   // 名前付き相対の途中切れ・未知語。完成形の例を示す。

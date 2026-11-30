@@ -1,12 +1,49 @@
 import { describe, expect, it } from 'vitest';
-import { coachRejectedCommand, isHoldableIncomplete } from '../src/features/game/coach';
+import {
+  coachRejectedCommand,
+  isHoldableIncomplete,
+  looksCompleteUtterance,
+  shouldAwaitStopWord,
+} from '../src/features/game/coach';
 
 describe('isHoldableIncomplete', () => {
   it('色・図形欠落の missing_field だけを断片候補にする', () => {
-    expect(isHoldableIncomplete('図形の種類を指定してください（丸・四角・三角形・線）')).toBe(true);
-    expect(isHoldableIncomplete('色を指定してください（例: 赤い丸）')).toBe(true);
+    expect(isHoldableIncomplete('図形の種類を指定してください（丸・四角・三角形・線）', '真ん中に')).toBe(
+      true,
+    );
+    expect(isHoldableIncomplete('色を指定してください（例: 赤い丸）', '四角')).toBe(true);
     expect(isHoldableIncomplete('認識できませんでした。もう一度お願いします')).toBe(false);
     expect(isHoldableIncomplete('複数の指示は1回ずつ話してください')).toBe(false);
+  });
+
+  it('完成文の色欠落は断片にせず通常拒否へ回す', () => {
+    expect(
+      isHoldableIncomplete('色を指定してください（例: 赤い丸）', '左に縦長の線があります。'),
+    ).toBe(false);
+    expect(
+      isHoldableIncomplete('色を指定してください（例: 赤い丸）', '左に縦長の棒を書いてください。'),
+    ).toBe(false);
+  });
+});
+
+describe('shouldAwaitStopWord（音声のストップワード待ち）', () => {
+  const applied = { kind: 'applied' as const, artwork: null as never, message: 'ok' };
+
+  it('音声かつ未完成の追加は待つ。書いて／ありますで確定', () => {
+    expect(looksCompleteUtterance('緑の丸の')).toBe(false);
+    expect(looksCompleteUtterance('緑の丸があります')).toBe(true);
+    expect(shouldAwaitStopWord('voice', '緑の丸の', applied)).toBe(true);
+    expect(shouldAwaitStopWord('voice', '緑の丸があります', applied)).toBe(false);
+    expect(shouldAwaitStopWord('text', '緑の丸の', applied)).toBe(false);
+  });
+
+  it('描画範囲外は下から積むヒント', () => {
+    const tip = coachRejectedCommand(
+      '黄色の丸の上に赤い丸があります。',
+      '描画範囲に収まらないため配置できません',
+    );
+    expect(tip).toMatch(/下から/);
+    expect(tip).toMatch(/小さい/);
   });
 });
 
