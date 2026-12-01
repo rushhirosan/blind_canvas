@@ -56,7 +56,7 @@ type Shape = {
 type Difficulty = 'easy' | 'normal' | 'hard' | 'expert';
 type Stage = {
   id: string;
-  title: string; // 結果画面では表示。プレイ中は原則表示しない
+  title: string; // 結果画面では補足表示（見出しにしない）。プレイ中は原則表示しない。共有PNGには含める
   difficulty: Difficulty;
   shapes: Shape[]; // 配列順 = 描画順
 };

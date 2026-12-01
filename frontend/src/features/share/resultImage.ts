@@ -135,7 +135,7 @@ export async function shareOrDownloadResultPng(blob: Blob, fileName: string): Pr
   };
   if (typeof nav.share === 'function' && (!nav.canShare || nav.canShare({ files: [file] }))) {
     try {
-      await nav.share({ files: [file], title: 'Blind Canvas' });
+      await nav.share({ files: [file], title: 'Voice Canvas' });
       return 'shared';
     } catch (e: unknown) {
       // ユーザーキャンセルはダウンロードへ落とさない（AbortError）。

@@ -61,7 +61,7 @@ def create_app(
     # 設定が不正（例: amivoiceモードでキー未設定）なら ConfigError で起動を失敗させる。
     settings = settings or load_settings()
     _configure_logging()
-    app = FastAPI(title="Blind Canvas API")
+    app = FastAPI(title="Voice Canvas API")
     # 上流接続の実装は既定でAmiVoiceへのWebSocket。テストではfakeを注入する。
     app.state.relay = build_context(settings, connector or connect_amivoice, clock, budget)
 

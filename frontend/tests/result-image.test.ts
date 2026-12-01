@@ -17,7 +17,7 @@ describe('AC-UI-004-01 共有ペイロードの境界', () => {
   it('共有用メタデータに正解・発話・キーを混ぜない契約を型とヘルパーで固定する', async () => {
     // buildResultShareCanvas は DOM Canvas 依存のため、ここではペイロード契約だけ固定する。
     const payload = {
-      gameName: 'Blind Canvas',
+      gameName: 'Voice Canvas',
       modeLabel: 'Classic',
       stageTitle: '赤い屋根の家',
       score: 80,
@@ -27,7 +27,7 @@ describe('AC-UI-004-01 共有ペイロードの境界', () => {
     const forbidden = ['transcript', 'apiKey', 'Bearer', '正解の絵', 'AMIVOICE'];
     const serialized = JSON.stringify(payload);
     for (const word of forbidden) expect(serialized).not.toContain(word);
-    expect(serialized).toContain('Blind Canvas');
+    expect(serialized).toContain('Voice Canvas');
     expect(serialized).toContain('Classic');
     expect(serialized).toContain('赤い屋根の家');
   });

@@ -42,6 +42,8 @@ describe('S06 Result', () => {
     expect(html).toContain('aria-label="タイム 42秒"');
     expect(html).toContain('結果画像を保存');
     expect(html).not.toContain('通信不完全');
+    // スコア帯のフィードバック文言（アイコン付き）
+    expect(html).toMatch(/すばらしい！|おしい！|もう一息|また挑戦！/);
   });
 
   it('設定起点の結果は「設定に戻る」と表示する', () => {

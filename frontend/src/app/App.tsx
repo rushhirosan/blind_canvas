@@ -3,6 +3,8 @@ import { modeNeedsObserve } from '../features/game/config';
 import { defaultDeps } from '../features/game/deps';
 import { useGame } from '../features/game/useGame';
 import { useSpeechProvider } from '../features/speech/useSpeechProvider';
+import { PRODUCT_NAME } from '../brand';
+import { BrandMark } from '../components/Icons';
 import { ErrorScreen } from './screens/ErrorScreen';
 import { hasSeenHowTo, HowToScreen } from './screens/HowToScreen';
 import { HomeScreen } from './screens/HomeScreen';
@@ -58,10 +60,26 @@ export function App() {
     }
   }, [state.phase, state.config, game.beginObserve, game.start]);
 
+  // Classic/Practiceは自動開始なので Ready 画面を挟まず Play 上で準備表示する（一瞬の準備画面チラつき防止）。
+  const preparingForObserve =
+    (state.phase === 'PREPARING' || state.phase === 'READY') &&
+    !!state.config &&
+    modeNeedsObserve(state.config.mode);
+  const playPhases =
+    state.phase === 'PREPARING' ||
+    state.phase === 'READY' ||
+    state.phase === 'STARTING' ||
+    state.phase === 'PLAYING' ||
+    state.phase === 'FINALIZING';
+  const showPlay = playPhases && !preparingForObserve;
+
   return (
     <main>
       <header className="app-header">
-        <h1>Blind Canvas</h1>
+        <h1 className="brand-title">
+          <BrandMark className="brand-mark" />
+          {PRODUCT_NAME}
+        </h1>
         <p className="tagline">Don&apos;t draw. Just talk.</p>
       </header>
       {state.phase === 'IDLE' && idleView === 'home' && (
@@ -83,11 +101,9 @@ export function App() {
       {state.phase === 'CONFIG' && (
         <SettingsScreen speechProvider={speechProvider} onStart={game.begin} onBack={game.abort} />
       )}
-      {(state.phase === 'PREPARING' || state.phase === 'READY') && (
-        <ReadyScreen state={state} onCancel={game.abort} />
-      )}
+      {preparingForObserve && <ReadyScreen state={state} onCancel={game.abort} />}
       {state.phase === 'OBSERVING' && <ObserveScreen state={state} onCancel={game.abort} />}
-      {(state.phase === 'STARTING' || state.phase === 'PLAYING' || state.phase === 'FINALIZING') && (
+      {showPlay && (
         <PlayScreen
           state={state}
           onSubmitText={game.submitText}

@@ -1,6 +1,8 @@
-# Blind Canvas
+# Voice Canvas
 
 Don't draw. Just talk.
+
+（旧仮称 Blind Canvas。リポジトリ／Docker イメージ名は当面 `blind-canvas`）
 
 お題の絵を見ながら、図形・色・位置・大きさを**声だけ**で指示して再現する日本語Webゲーム。作った絵は最後まで見えず、結果発表で正解とのギャップと点数を楽しみます。Zennfes Autumn 2026（AmiVoice 日常部門）向け。
 

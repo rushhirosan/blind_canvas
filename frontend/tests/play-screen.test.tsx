@@ -34,7 +34,7 @@ describe('Classic表示制御 / Blind', () => {
     expect(html).toContain('aria-label="お題の絵"');
     expect(html).toContain('#3979D8'); // お題の色
     expect(html).not.toContain('#E5484D'); // 作品の色（赤）は描画されない
-    expect(html).toContain('最後まで見えません');
+    expect(html).toContain('結果発表まで非表示');
   });
 
   it('AC-UI-002-01: 作品SVG・座標は出さず、操作結果は文字で通知する。お題タイトルも出さない', () => {
@@ -104,7 +104,7 @@ describe('P1モード表示制御', () => {
     expect(html).not.toContain('aria-label="お題の絵"');
     expect(html).not.toContain('aria-label="あなたの作品"');
     expect(html).toContain('記憶を頼りに描画中');
-    expect(html).toContain('最後まで見えません');
+    expect(html).toContain('結果発表まで非表示');
   });
 
   it('Memory: 正解は非表示、作品は表示', () => {
@@ -120,5 +120,51 @@ describe('P1モード表示制御', () => {
     expect(html).not.toContain('aria-label="お題の絵"');
     expect(html).toContain('aria-label="あなたの作品"');
     expect(html).toContain('#E5484D');
+  });
+});
+
+describe('Classic自動開始の準備表示（Ready画面を挟まない）', () => {
+  it('PREPARINGでも描画レイアウトのまま準備ステータスと送信前説明を出す', () => {
+    const html = renderToStaticMarkup(
+      <PlayScreen
+        state={{
+          ...state,
+          phase: 'PREPARING',
+          inputMode: 'voice',
+          deadline: null,
+          notice: null,
+          artwork: emptyArtwork(),
+        }}
+        onSubmitText={() => true}
+        onConfirmClear={() => {}}
+        onFinish={() => {}}
+        onAbort={() => {}}
+      />,
+    );
+    expect(html).toContain('描画中');
+    expect(html).toContain('準備中');
+    expect(html).toContain('マイクを準備しています');
+    expect(html).toContain('開始前は音声を送信しません');
+    expect(html).toContain('aria-label="お題の絵"');
+    expect(html).toContain('結果発表まで非表示');
+    expect(html).not.toContain('マイクに向かって話してください');
+  });
+
+  it('PLAYINGの音声モードではマイクアイコン付きの案内を出す', () => {
+    const html = renderToStaticMarkup(
+      <PlayScreen
+        state={{
+          ...state,
+          phase: 'PLAYING',
+          inputMode: 'voice',
+        }}
+        onSubmitText={() => true}
+        onConfirmClear={() => {}}
+        onFinish={() => {}}
+        onAbort={() => {}}
+      />,
+    );
+    expect(html).toContain('マイクに向かって話してください');
+    expect(html).toContain('voice-note-icon');
   });
 });

@@ -349,6 +349,34 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 - ステージ: icecream / ship·train·gift·windmill / amusement·park·harbor·animal·camp / city·spacebase·factory。
 - 実行: `frontend` typecheck / **313 passed** / build 成功（全20再現含む）。
 
+### UX — 全お題シルエット包括見直し（2026-12-02）— DONE
+- 症状: お題名と図形の見え方が食い違い「サンプルがいまいち」。
+- 変更: 全20ステージの発話列をシルエット方針で改訂し再生成（積み上げ・名前付き相対、四隅装飾の抑制）。船／電車／プレゼント箱の改善を維持・統合。結果見出しは「結果」、お題名は補足表示。
+- 変更ファイル: `frontend/scripts/build-stages-from-commands.mts`、`frontend/src/data/stages/*.json`、`frontend/tests/fixtures/stages/*.commands.json`、`docs/{TASKS,specs/STAGES,specs/DRAWING}.md` ほか
+- 実行: `npx vite-node scripts/build-stages-from-commands.mts` 全20 ok（self-score 100）／ `frontend` typecheck / **318 passed**。実機体感 NOT_RUN。
+
+### ブランディング — 表示名を Voice Canvas に（2026-12-02）— DONE
+- 理由: 既存の The Blind Canvas Project（blindcanvasproject.com）との混同・配慮リスク回避。SPECの「仮称の公開前確認」。
+- 変更: 表示名 `Voice Canvas`（`frontend/src/brand.ts`）。UI・共有PNG・index.html・主要docs。Homeヒーローをコンパクトなキービジュアルに縮小。
+- 維持: リポジトリ／npm・Docker・logger・localStorage キーは当面 `blind-canvas` / `blind_canvas`。
+- 実行: `frontend` typecheck / **318 passed**。
+
+### UX — Fun演出（結果リビール・フィードバック）（2026-12-02）— DONE
+- 目的: PRODUCT の Fun & Enjoyable / UI の Playful。Blind・色のみ区別禁止・reduced-motion を維持。
+- 変更: 結果の同時リビール＋スコアカウントアップ＋内訳の段階表示。反映/拒否の短い pop/shake。Blind パネルのパルス、認識中ドット、Home/ブランドの軽い入場、マイク SVG アイコン。背景に薄いグラデ。
+- 追記: Homeヒーローイラスト、ブランドマーク、ボタン／結果の操作アイコン、Blindパネル用イラスト、スコアバッジ。外部画像なし（オリジナルSVG）。
+- 追記（フィードバック）: ①BrandMarkをキャンバス＋丸のシンプル形に。②電車ステージを車体／窓／下の車輪／先頭灯に再生成（見え方改善）。③Blindパネルから誤解を招くマイク装飾を削除し「結果発表まで非表示」と明示。④船を帆船シルエット（船体・船室・マスト・白帆・赤旗）に再生成。波の丸は削除。
+- 変更ファイル: `frontend/src/{styles/global.css,components/Icons.tsx,app/App.tsx,app/screens/{Result,Play,Home}Screen.tsx,data/stages/{train,ship}-01.json}`、`frontend/{scripts/build-stages-from-commands.mts,tests/...}`、`docs/TASKS.md`
+- 実行: `frontend` typecheck / **318 passed**。実機体感 NOT_RUN。
+
+### UX — Classic準備画面チラつき回避（2026-12-02）— DONE
+- 要件 / AC: REQ-UI-001（S03維持）、ADR-010（開始前非送信・説明再掲）、すぐ遊ぶ自動開始。
+- 症状: 「すぐ遊ぶ」後に Ready（マイク準備）画面が一瞬挟まる。
+- 変更: Classic/Practice は PREPARING/READY でも Play レイアウトを出し、準備ステータス＋送信前説明を内包。Memory系のみ従来の Ready 画面。
+- 変更ファイル: `frontend/src/app/{App.tsx,screens/PlayScreen.tsx}`、`frontend/tests/play-screen.test.tsx`、`docs/{TASKS,specs/UI}.md`
+- 実行: `frontend` typecheck / **318 passed**（Fun演出と合算）。E2E・実機体感は NOT_RUN。
+- 次: 所有者の実機確認。必要なら E2E。
+
 ### TASK-016 — IN_PROGRESS（キット）
 - 追加: `docs/playtest/{PLAYTEST_GUIDE,SHEET}.md`。EVIDENCE からリンク。
 - 残り: 第三者の実施・集計・重大阻害の修正再検証（所有者）。

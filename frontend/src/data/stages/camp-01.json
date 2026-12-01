@@ -19,8 +19,8 @@
       "color": "beige",
       "x": 0.5,
       "y": 0.5,
-      "w": 0.3,
-      "h": 0.3,
+      "w": 0.45,
+      "h": 0.45,
       "rotation": 0
     },
     {
@@ -28,29 +28,29 @@
       "type": "rectangle",
       "color": "brown",
       "x": 0.5,
-      "y": 0.8,
-      "w": 0.42,
-      "h": 0.21,
+      "y": 0.788,
+      "w": 0.252,
+      "h": 0.126,
       "rotation": 0
     },
     {
       "id": "s4",
-      "type": "circle",
-      "color": "orange",
-      "x": 0.2,
-      "y": 0.5,
-      "w": 0.18,
-      "h": 0.18,
+      "type": "triangle",
+      "color": "red",
+      "x": 0.5,
+      "y": 0.675,
+      "w": 0.1,
+      "h": 0.1,
       "rotation": 0
     },
     {
       "id": "s5",
       "type": "circle",
-      "color": "blue",
-      "x": 0.8,
-      "y": 0.5,
-      "w": 0.18,
-      "h": 0.18,
+      "color": "orange",
+      "x": 0.4,
+      "y": 0.675,
+      "w": 0.1,
+      "h": 0.1,
       "rotation": 0
     },
     {
@@ -75,22 +75,22 @@
     },
     {
       "id": "s8",
-      "type": "rectangle",
-      "color": "gray",
-      "x": 0.8,
-      "y": 0.8,
+      "type": "circle",
+      "color": "green",
+      "x": 0.2,
+      "y": 0.56,
       "w": 0.18,
       "h": 0.18,
       "rotation": 0
     },
     {
       "id": "s9",
-      "type": "triangle",
-      "color": "red",
-      "x": 0.5,
-      "y": 0.5,
-      "w": 0.1,
-      "h": 0.1,
+      "type": "rectangle",
+      "color": "gray",
+      "x": 0.8,
+      "y": 0.8,
+      "w": 0.18,
+      "h": 0.18,
       "rotation": 0
     }
   ]

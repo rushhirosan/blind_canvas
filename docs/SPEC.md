@@ -1,4 +1,5 @@
-# Blind Canvas — 仕様索引 v0.3.0
+# Voice Canvas — 仕様索引 v0.3.0
+（リポジトリ名は当面 blind-canvas）
 
 - 更新日: 2026-11-27 / スターターキット（実装状態は実リポジトリで確認）
 - 対象: Cursor単独 または Claude Code → Cursor / Zennfes AmiVoice 日常部門
@@ -112,7 +113,7 @@ MUST/MUST NOTは必須/禁止、SHOULDは合理的な理由を記録した場合
 | デプロイ | Fly.ioは候補。WebSocket接続継続や同時接続の検証が必要 |
 | 回転文法・複数命令 | **保留**（2026-11-28所有者決定）。現状は回転なし・1確定発話=1命令。第三者プレイテストで必要性を判断（ADR-010） |
 | 上流のログ保存 | **nolog維持**（ADR-010）。単価はログ保存ありより高い（0.04125 vs 0.0275円/秒） |
-| 名称 | Blind Canvasは仮称。公開前に名称・商標・ドメインを確認 |
+| 名称 | 表示名は **Voice Canvas**（旧仮称 Blind Canvas。既存の The Blind Canvas Project との混同回避）。リポジトリ／パッケージIDは当面 `blind-canvas` のまま |
 | 収益化 | コンテスト優先。継続率・市場需要は未検証 |
 
 ## 18. 公式参考資料

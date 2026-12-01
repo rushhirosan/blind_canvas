@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { BlindPanelArt, MicIcon } from '../../components/Icons';
 import { ShapeCanvas } from '../../components/ShapeCanvas';
 import { playVisibility } from '../../features/game/config';
 import type { GameState, TranscriptEntry } from '../../features/game/types';
@@ -27,6 +28,7 @@ const STATUS_LABEL: Record<TranscriptEntry['status'], string> = {
 export function PlayScreen({ state, onSubmitText, onConfirmClear, onFinish, onAbort }: Props) {
   const [text, setText] = useState('');
   const playing = state.phase === 'PLAYING';
+  const preparing = state.phase === 'PREPARING' || state.phase === 'READY';
   const now = useNow(playing);
   const remaining =
     state.deadline === null ? null : Math.max(0, Math.ceil((state.deadline - now) / 1000));
@@ -40,12 +42,30 @@ export function PlayScreen({ state, onSubmitText, onConfirmClear, onFinish, onAb
     if (onSubmitText(value)) setText('');
   };
 
+  const timerLabel = preparing
+    ? '準備中…'
+    : state.phase === 'STARTING'
+      ? '開始中…'
+      : remaining === null
+        ? ''
+        : `残り ${remaining} 秒`;
+
+  const statusLabel = preparing
+    ? state.phase === 'READY'
+      ? '準備完了。まもなく開始します…'
+      : 'マイクを準備しています…'
+    : state.phase === 'FINALIZING'
+      ? '最終認識を待っています…'
+      : state.partialText
+        ? `認識中: ${state.partialText}`
+        : '';
+
   return (
     <section aria-labelledby="play-title">
       <h2 id="play-title">描画中</h2>
       <div className="play-header">
         <p className="timer" role="timer" aria-label="残り時間">
-          {state.phase === 'STARTING' ? '開始中…' : remaining === null ? '' : `残り ${remaining} 秒`}
+          {timerLabel}
         </p>
         <button type="button" onClick={onFinish} disabled={!playing}>
           完成して終了
@@ -61,7 +81,7 @@ export function PlayScreen({ state, onSubmitText, onConfirmClear, onFinish, onAb
           {showTarget && state.stage ? (
             <ShapeCanvas shapes={state.stage.shapes} label="お題の絵" />
           ) : (
-            <div className="hidden-canvas">記憶を頼りに描画中</div>
+            <BlindPanelArt label="記憶を頼りに描画中" />
           )}
         </figure>
         <figure>
@@ -69,20 +89,34 @@ export function PlayScreen({ state, onSubmitText, onConfirmClear, onFinish, onAb
           {showArtwork ? (
             <ShapeCanvas shapes={state.artwork.shapes} label="あなたの作品" />
           ) : (
-            <div className="hidden-canvas">最後まで見えません</div>
+            <BlindPanelArt label="結果発表まで非表示" />
           )}
         </figure>
       </div>
 
-      <p className="status" aria-live="polite">
-        {state.phase === 'FINALIZING'
-          ? '最終認識を待っています…'
-          : state.partialText
-            ? `認識中: ${state.partialText}`
-            : ''}
-      </p>
       <p
-        className={`notice notice-${state.notice?.kind ?? 'info'}`}
+        className={`status${state.partialText && playing ? ' status-listening' : ''}`}
+        role="status"
+        aria-live="polite"
+      >
+        {statusLabel}
+        {state.partialText && playing && (
+          <span className="listening-dots" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+        )}
+      </p>
+      {preparing && state.inputMode === 'voice' && (
+        <p className="hint">
+          <strong>開始前は音声を送信しません</strong>
+          。開始後は、描画指示の音声が AmiVoice へ送信されます（アプリは保存しません）。
+        </p>
+      )}
+      <p
+        key={state.notice ? `${state.notice.kind}:${state.notice.text}` : 'empty'}
+        className={`notice notice-${state.notice?.kind ?? 'info'}${state.notice ? ' notice-pop' : ''}`}
         role={state.notice?.kind === 'error' ? 'alert' : 'status'}
       >
         {state.notice?.text ?? ''}
@@ -100,9 +134,10 @@ export function PlayScreen({ state, onSubmitText, onConfirmClear, onFinish, onAb
         </div>
       )}
 
-      {state.inputMode === 'voice' && (
+      {state.inputMode === 'voice' && playing && (
         <p className="voice-note">
-          {playing ? '🎤 マイクに向かって話してください（例: 中央に赤い丸を描いて）' : ''}
+          <MicIcon className="voice-note-icon" />
+          マイクに向かって話してください（例: 中央に赤い丸を描いて）
         </p>
       )}
 

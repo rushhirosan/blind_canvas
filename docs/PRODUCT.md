@@ -1,4 +1,5 @@
-# Blind Canvas — Product Strategy v0.3.0
+# Voice Canvas — Product Strategy v0.3.0
+（旧仮称 Blind Canvas。表示名を Voice Canvas に変更）
 
 更新日: 2026-11-27。目的・成果指標・判断基準の正本。実装詳細は [SPEC](SPEC.md)、公開・体験検証は [CONTEST](specs/CONTEST.md)。
 

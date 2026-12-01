@@ -20,6 +20,7 @@ describe('REQ-UI-003 / AC-UI-003-01 チュートリアル', () => {
     expect(html).toContain('すぐ遊ぶ');
     expect(html).toContain('初めての方は');
     expect(html).toContain('Classic・Normal・60秒');
+    expect(html).toContain('声で指示して、作品は結果まで隠すイメージ');
   });
 
   it('2回目以降の音声既定時はホームで同意が必要', () => {

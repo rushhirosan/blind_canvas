@@ -5,7 +5,7 @@
 ## Cursor Agent / Claude Code — 最初の依頼（コピーして貼る）
 
 ```text
-Blind Canvasの初期コードベースを実装してください。
+Voice Canvas（リポジトリ名 blind-canvas）の初期コードベースを実装してください。
 まずAGENTS.md、docs/PRODUCT.md、docs/SPEC.md、docs/TASKS.mdを読み、implement-feature Skillに従ってください。
 TASK-001〜006（Phase 0〜2）が対象です。関連仕様・AC・契約を確認し、実装計画を示した後、順番に実装を進めてください。
 APIキー不要のmockでClassicの1ゲームが完結する状態を目指します。

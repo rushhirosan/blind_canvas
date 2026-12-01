@@ -1,4 +1,5 @@
-# Blind Canvas — 共通エージェント指示
+# Voice Canvas — 共通エージェント指示
+（リポジトリ名は当面 blind-canvas）
 
 - 日本語で説明し、コード識別子は英語にする。
 - 最初に `docs/PRODUCT.md`、`docs/SPEC.md` と `docs/TASKS.md` を読む。対象タスクの機能仕様・AC・ADR・契約だけを追加で読む。archiveは旧版参照専用。

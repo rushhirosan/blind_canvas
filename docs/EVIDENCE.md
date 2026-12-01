@@ -8,7 +8,7 @@
 
 | 確認日 | 製品/記事・URL | 類似点 | 差別化 | 未確認事項 |
 |---|---|---|---|---|
-| 2026-12-01 | [Zennfes Autumn 2026 AmiVoice テーマ応募一覧](https://zenn.dev/contests/zennfes-autumn-2026-amivoice?tab=articles) | いずれも AmiVoice API 利用の技術記事。文字起こし・字幕・辞書・エージェント連携が多い | Blind Canvas は**ゲーム核心が音声**。作品を最後まで隠し、型付きコマンド＋Hungarian採点で「伝えたつもり」とのギャップを楽しむ。応募一覧時点で同趣旨の音声図形ゲーム記事は見当たらない | 締切までの新規応募の増加。審査側の部門判定 |
+| 2026-12-01 | [Zennfes Autumn 2026 AmiVoice テーマ応募一覧](https://zenn.dev/contests/zennfes-autumn-2026-amivoice?tab=articles) | いずれも AmiVoice API 利用の技術記事。文字起こし・字幕・辞書・エージェント連携が多い | Voice Canvas（旧 Blind Canvas）は**ゲーム核心が音声**。作品を最後まで隠し、型付きコマンド＋Hungarian採点で「伝えたつもり」とのギャップを楽しむ。応募一覧時点で同趣旨の音声図形ゲーム記事は見当たらない。名称は The Blind Canvas Project（視覚障害啓発）との混同回避のため変更 | 締切までの新規応募の増加。審査側の部門判定 |
 | 2026-12-01 | [音読コーチ（Spring 2026例）](https://zenn.dev/krishna_data/articles/897d73700e62fc) | AmiVoice + 採点、nolog、キーをサーバのみ | 同期HTTP・正解文との比較・LLM講評。本作品は WebSocket 逐次・図形コマンド・Blind UI | 日常部門内での遊び系との比較は締切直前に再確認 |
 | 2026-12-01 | [Voice Maze (jev-maze)](https://github.com/tenkoh/jev-maze) | 声で遊ぶ Web ゲーム、短時間プレイ | Web Speech API + LLM で迷路操作。本作品は AmiVoice 中継・構造化コマンド・正解との採点 | 商用デプロイ状況の継続 |
 | 2026-12-01 | [SayDraw](https://saydraw.com/ja/) | 声から絵 | 生成AIぬりえ。本作品は画像生成せず、限られた図形語彙で再現するパズル | 技術スタック詳細は未確認 |

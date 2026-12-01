@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BookIcon, GearIcon, HomeHeroArt, PlayIcon } from '../../components/Icons';
 import type { SpeechProviderStatus } from '../../features/speech/useSpeechProvider';
 import { defaultInputMode } from './SettingsScreen';
 
@@ -27,8 +28,11 @@ export function HomeScreen({
   const canQuickPlay = !loading && (!requireConsent || consented);
 
   return (
-    <section aria-labelledby="home-title">
-      <h2 id="home-title">声だけで絵を再現しよう</h2>
+    <section aria-labelledby="home-title" className="home-screen">
+      <HomeHeroArt className="home-hero" />
+      <h2 id="home-title" className="home-title">
+        声だけで絵を再現しよう
+      </h2>
       <p>
         お題の絵を見ながら、図形・色・位置・大きさを声で指示します。作った絵は最後まで見えません。
         結果発表で、正解とのギャップを楽しんでください。
@@ -68,19 +72,22 @@ export function HomeScreen({
       )}
 
       <div className="actions">
-        <button type="button" onClick={onHowTo}>
+        <button type="button" className="btn-with-icon" onClick={onHowTo}>
+          <BookIcon />
           遊び方
         </button>
-        <button type="button" onClick={onSettings}>
+        <button type="button" className="btn-with-icon" onClick={onSettings}>
+          <GearIcon />
           設定
         </button>
         <button
           type="button"
-          className="primary"
+          className="primary btn-with-icon"
           onClick={onQuickPlay}
           disabled={!canQuickPlay}
           autoFocus
         >
+          <PlayIcon />
           すぐ遊ぶ
         </button>
       </div>

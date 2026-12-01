@@ -5,23 +5,23 @@
   "shapes": [
     {
       "id": "s1",
-      "type": "rectangle",
-      "color": "red",
-      "x": 0.5,
-      "y": 0.5,
-      "w": 0.63,
-      "h": 0.315,
-      "rotation": 0
-    },
-    {
-      "id": "s2",
       "type": "line",
       "color": "black",
-      "x": 0.175,
+      "x": 0.2,
       "y": 0.5,
       "w": 0.45,
       "h": 0.02,
       "rotation": 90
+    },
+    {
+      "id": "s2",
+      "type": "rectangle",
+      "color": "red",
+      "x": 0.525,
+      "y": 0.5,
+      "w": 0.63,
+      "h": 0.315,
+      "rotation": 0
     },
     {
       "id": "s3",

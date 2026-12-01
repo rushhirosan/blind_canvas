@@ -6,7 +6,7 @@
     {
       "id": "s1",
       "type": "circle",
-      "color": "gray",
+      "color": "white",
       "x": 0.5,
       "y": 0.775,
       "w": 0.45,
@@ -16,7 +16,7 @@
     {
       "id": "s2",
       "type": "circle",
-      "color": "gray",
+      "color": "white",
       "x": 0.5,
       "y": 0.4,
       "w": 0.3,
@@ -26,7 +26,7 @@
     {
       "id": "s3",
       "type": "circle",
-      "color": "gray",
+      "color": "white",
       "x": 0.5,
       "y": 0.16,
       "w": 0.18,
@@ -37,10 +37,10 @@
       "id": "s4",
       "type": "triangle",
       "color": "orange",
-      "x": 0.68,
+      "x": 0.64,
       "y": 0.16,
-      "w": 0.18,
-      "h": 0.18,
+      "w": 0.1,
+      "h": 0.1,
       "rotation": 0
     },
     {
