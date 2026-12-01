@@ -349,6 +349,12 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 - ステージ: icecream / ship·train·gift·windmill / amusement·park·harbor·animal·camp / city·spacebase·factory。
 - 実行: `frontend` typecheck / **313 passed** / build 成功（全20再現含む）。
 
+### fix — CI E2E（文言・音声スコア）（2026-12-02）— DONE
+- 症状: CI #5 で classic 2件・voice 1件失敗。
+- 原因: Blind文言を「結果発表まで非表示」に変えたが E2E が旧「最後まで見えません」を要求。voice はおまかせお題＋固定発話で0点になりうるのに非0を要求。
+- 変更: `e2e/tests/{classic,voice}.spec.ts`
+- 実行: `cd e2e && npx playwright test tests/classic.spec.ts tests/voice.spec.ts` **11 passed**。
+
 ### UX — 全お題シルエット包括見直し（2026-12-02）— DONE
 - 症状: お題名と図形の見え方が食い違い「サンプルがいまいち」。
 - 変更: 全20ステージの発話列をシルエット方針で改訂し再生成（積み上げ・名前付き相対、四隅装飾の抑制）。船／電車／プレゼント箱の改善を維持・統合。結果見出しは「結果」、お題名は補足表示。

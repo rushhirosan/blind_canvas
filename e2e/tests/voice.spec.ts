@@ -32,8 +32,8 @@ test('音声モードでClassic 1ゲームがマイク入力から完結する',
   // 終了 → 残りのfinal(「右に青い四角」)を受けてから採点
   await page.getByRole('button', { name: '完成して終了' }).click();
   await expect(page.getByRole('heading', { name: /結果/ })).toBeVisible();
+  // すぐ遊ぶはおまかせお題のため、発話とお題が一致せず0点もありうる。完了と作品表示を確認する。
   await expect(page.getByLabel(/スコア \d+ 点/)).toBeVisible();
-  await expect(page.getByLabel('スコア 0 点')).toHaveCount(0);
   await expect(page.getByRole('img', { name: 'あなたの作品' })).toBeVisible();
 });
 

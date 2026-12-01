@@ -28,7 +28,7 @@ test('Classicの1ゲームがmockで完結し、再現すると100点になる�
   // Classic: 正解は表示、作品は非表示
   await expect(page.getByRole('img', { name: 'お題の絵' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'あなたの作品' })).toHaveCount(0);
-  await expect(page.getByText('最後まで見えません')).toBeVisible();
+  await expect(page.getByText('結果発表まで非表示')).toBeVisible();
 
   for (const text of utterances) {
     await page.getByLabel('発話（テキスト入力）').fill(text);
@@ -143,7 +143,7 @@ test('Full Blind: 観察後の描画では正解も作品も非表示（AC-GM-00
   await expect(page.getByRole('img', { name: 'お題の絵' })).toHaveCount(0);
   await expect(page.getByRole('img', { name: 'あなたの作品' })).toHaveCount(0);
   await expect(page.getByText('記憶を頼りに描画中')).toBeVisible();
-  await expect(page.getByText('最後まで見えません')).toBeVisible();
+  await expect(page.getByText('結果発表まで非表示')).toBeVisible();
 });
 
 test('Practice: 描画中に正解と作品の両方が見える', async ({ page }) => {
