@@ -121,8 +121,10 @@ flowchart TD
 ```text
 IDLE -> CONFIG -> PREPARING -> READY -> OBSERVING (optional)
      -> STARTING -> PLAYING -> FINALIZING -> RESULT
+IDLE -> PREPARING ...（すぐ遊ぶ。CONFIGを飛ばす）
 PREPARING/STARTING/PLAYING/FINALIZING -> ERROR
-any active state -> ABORTED -> CONFIG
+any active state -> ABORTED -> CONFIG（設定から開始した場合）
+any active state -> ABORTED -> IDLE（すぐ遊ぶから開始した場合）
 ```
 
 - `FINALIZING` 中は音声入力とユーザー操作を止めるが、期限内の音声に対応する最終認識結果は受理する。終了命令後に届く別命令は無視。

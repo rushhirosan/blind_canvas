@@ -36,6 +36,9 @@ export type TranscriptEntry = {
 
 export type FinalizeReason = 'command' | 'button' | 'deadline';
 
+/** 中断・結果からの戻り先。すぐ遊ぶ(IDLE)はホーム、設定経由は設定。 */
+export type ReturnTo = 'idle' | 'config';
+
 export type GameResult = {
   score: ScoreResult;
   /** 終了待ちのタイムアウト等で通信が不完全だった場合 true（通常スコアとして保存・共有しない） */
@@ -49,6 +52,8 @@ export type GameState = {
   phase: GamePhase;
   /** ゲームごとに増える。古いセッションのイベントを無視するために使う（REQ-GM-004）。 */
   sessionId: number;
+  /** 中断時の戻り先。BEGIN 時点の画面に依存する。 */
+  returnTo: ReturnTo;
   config: GameConfig | null;
   stage: Stage | null;
   /** text: 開発・練習用のテキスト入力(mock) / voice: マイク + AmiVoice */

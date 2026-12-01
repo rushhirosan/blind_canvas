@@ -59,7 +59,10 @@ describe('REQ-UI-003 / AC-UI-003-01 チュートリアル', () => {
     expect(html).toContain('真ん中に赤い丸を描いて');
     expect(html).toContain('少し小さくして');
     expect(html).toContain('完成');
+    expect(html).toContain('すぐ遊ぶは Classic');
     expect(html).toContain('Normal・60秒');
+    expect(html).toContain('Practice / Memory / Full Blind');
+    expect(html).toContain('設定');
     expect(html).toContain('すぐ遊ぶ');
     expect(html).toContain('同意が必要');
   });

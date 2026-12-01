@@ -114,7 +114,7 @@ export function ResultScreen({ state, onRetry, onHome }: Props) {
       )}
       <div className="actions">
         <button type="button" onClick={onHome}>
-          設定に戻る
+          {state.returnTo === 'idle' ? 'ホームに戻る' : '設定に戻る'}
         </button>
         <button type="button" onClick={shareResult} disabled={!canShare || sharing}>
           {sharing ? '準備中…' : '結果画像を保存'}

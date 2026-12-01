@@ -38,9 +38,22 @@ describe('S06 Result', () => {
     for (const label of ['図形の一致', '位置', 'サイズ', '色', '向き']) expect(html).toContain(label);
     expect(html).toContain('正解3個中2個に対応しました');
     expect(html).toContain('もう一度');
+    expect(html).toContain('ホームに戻る');
     expect(html).toContain('aria-label="タイム 42秒"');
     expect(html).toContain('結果画像を保存');
     expect(html).not.toContain('通信不完全');
+  });
+
+  it('設定起点の結果は「設定に戻る」と表示する', () => {
+    const html = renderToStaticMarkup(
+      <ResultScreen
+        state={{ ...state(false), returnTo: 'config' }}
+        onRetry={() => {}}
+        onHome={() => {}}
+      />,
+    );
+    expect(html).toContain('設定に戻る');
+    expect(html).not.toContain('ホームに戻る');
   });
 
   it('終了待ちタイムアウトの結果は通信不完全と明記し、共有ボタンを無効化する', () => {

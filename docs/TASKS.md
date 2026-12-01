@@ -298,6 +298,8 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
   - `cd e2e && npx playwright test` 9 passed（初回チュートリアルE2E追加）
   - `python3 scripts/validate_specs.py` PASS
 - 未検証事項 / 次の作業: 実機での PNG 共有・Web Share の体感（NOT_RUN）。実マイクでのチュートリアル→音声開始の通し（所有者）。TASK-017 / TASK-012 へ。
+- 追記（2026-12-02）: 遊び方文言を4モード対応に更新。「すぐ遊ぶは Classic・Normal・60秒」「他モード・難易度は設定」と明示。`howto-screen.test.tsx` 7 passed。
+- 追記（2026-12-02）: 中断の戻り先を開始元に合わせる（すぐ遊ぶ→IDLE、設定→CONFIG）。結果ボタンも「ホームに戻る／設定に戻る」を切替。GAME.md 状態遷移を更新。
 
 ### TASK-012 — DONE（実装・自動テストまで。実機/本番HTTPSは NOT_RUN）
 - 要件 / AC: REQ-GM-004（失敗・再試行）、REQ-SEC-001〜003（制限・公開条件の実装面）、REQ-UI-001（Error 導線）。

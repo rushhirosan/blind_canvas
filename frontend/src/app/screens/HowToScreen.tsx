@@ -44,13 +44,15 @@ export function HowToScreen({ speechProvider, onContinue, onBack }: Props) {
       <h2 id="howto-title">遊び方</h2>
       <p>
         <strong>正解の絵を見ながら、声で図形を指示します。</strong>
-        あなたが描いた作品は最後まで見えません。結果発表で正解とのギャップを楽しんでください。
+        「すぐ遊ぶ」の Classic では、あなたが描いた作品は最後まで見えません。結果発表で正解とのギャップを楽しんでください。
       </p>
 
       <h3>ルール</h3>
       <ul>
-        <li>モードは Classic（正解は見える／作品は見えない）</li>
-        <li>初回のおすすめ設定は Normal・60秒</li>
+        <li>
+          すぐ遊ぶは Classic（正解は見える／作品は見えない）・Normal・60秒。Practice / Memory / Full Blind
+          や難易度・時間は「設定」から変更できます
+        </li>
         <li>
           <strong>1回の発話で1つの指示だけ</strong>（「と」でつなぐ複数指示は受け付けません）
         </li>
@@ -73,7 +75,9 @@ export function HowToScreen({ speechProvider, onContinue, onBack }: Props) {
         </div>
       </dl>
 
-      <p className="hint">この説明はホームの「遊び方」からいつでも再表示できます。難易度や時間は「設定」から変更できます。</p>
+      <p className="hint">
+        この説明はホームの「遊び方」からいつでも再表示できます。モード・難易度・時間は「設定」から変更できます。
+      </p>
 
       {voiceDefault && (
         <div className="consent">

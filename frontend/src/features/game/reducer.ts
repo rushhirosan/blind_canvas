@@ -26,6 +26,7 @@ const pushTranscript = (state: GameState, entry: TranscriptEntry): GameState => 
 export const initialGameState: GameState = {
   phase: 'IDLE',
   sessionId: 0,
+  returnTo: 'idle',
   config: null,
   stage: null,
   inputMode: 'text',
@@ -59,6 +60,16 @@ const toConfig = (state: GameState): GameState => ({
   phase: 'CONFIG',
   sessionId: state.sessionId,
 });
+
+/** ホームへ戻る際にゲーム固有のデータを破棄する。 */
+const toIdle = (state: GameState): GameState => ({
+  ...initialGameState,
+  sessionId: state.sessionId,
+});
+
+/** 中断・結果の戻り先（すぐ遊ぶはホーム、設定経由は設定）。 */
+const leaveToOrigin = (state: GameState): GameState =>
+  state.returnTo === 'idle' ? toIdle(state) : toConfig(state);
 
 /** PLAYING からだけ FINALIZING へ入る。二重に呼ばれても一度しか遷移しない（REQ-GM-003）。 */
 function beginFinalizing(state: GameState, reason: FinalizeReason, now: number): GameState {
@@ -208,6 +219,8 @@ export function createGameReducer(deps: GameDeps) {
           ...initialGameState,
           phase: 'PREPARING',
           sessionId: action.sessionId,
+          // すぐ遊ぶだけホームへ戻す。設定・エラー再試行は設定へ。
+          returnTo: state.phase === 'IDLE' ? 'idle' : 'config',
           config: action.config,
           stage: action.stage,
           inputMode: action.inputMode ?? 'text',
@@ -359,12 +372,12 @@ export function createGameReducer(deps: GameDeps) {
         return { ...state, phase: 'ERROR', error: action.error, partialText: '' };
 
       case 'ABORT':
-        // 設定画面の「戻る」はホームへ。プレイ中の中断・結果からは設定へ。
+        // 設定の「戻る」はホーム。中断・結果は開始元へ（すぐ遊ぶ→ホーム、設定→設定）。
         if (state.phase === 'CONFIG') {
-          return { ...initialGameState, sessionId: state.sessionId };
+          return toIdle(state);
         }
         return isActivePhase(state.phase) || state.phase === 'ERROR' || state.phase === 'RESULT'
-          ? toConfig(state)
+          ? leaveToOrigin(state)
           : state;
     }
   };

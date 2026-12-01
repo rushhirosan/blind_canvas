@@ -341,12 +341,32 @@ describe('REQ-GM-004 セッション分離と失敗', () => {
     ).toBe('FINALIZING');
   });
 
-  it('FAILでERROR、ABORTでCONFIGへ戻りゲームデータを破棄する', () => {
+  it('FAILでERROR、設定起点のABORTはCONFIGへ戻りゲームデータを破棄する', () => {
     const err = reduce(toPlaying(), { type: 'FAIL', sessionId: 1, error: { kind: 'connection', message: '切断' } });
     expect(err.phase).toBe('ERROR');
     const back = reduce(run([final(1, '丸')], toPlaying()), { type: 'ABORT' });
     expect(back.phase).toBe('CONFIG');
     expect(back.artwork).toEqual(emptyArtwork());
     expect(back.stage).toBeNull();
+  });
+
+  it('すぐ遊ぶ起点のABORTはIDLE（ホーム）へ戻る', () => {
+    const playing = run([
+      { type: 'BEGIN', sessionId: 1, config, stage },
+      { type: 'READY', sessionId: 1 },
+      { type: 'START', sessionId: 1 },
+      { type: 'STARTED', sessionId: 1, now: T0 },
+    ]);
+    expect(playing.returnTo).toBe('idle');
+    const back = reduce(playing, { type: 'ABORT' });
+    expect(back.phase).toBe('IDLE');
+    expect(back.artwork).toEqual(emptyArtwork());
+    expect(back.stage).toBeNull();
+    expect(back.config).toBeNull();
+  });
+
+  it('すぐ遊ぶ起点の準備キャンセルもIDLEへ戻る', () => {
+    const preparing = run([{ type: 'BEGIN', sessionId: 1, config, stage }]);
+    expect(reduce(preparing, { type: 'ABORT' }).phase).toBe('IDLE');
   });
 });
