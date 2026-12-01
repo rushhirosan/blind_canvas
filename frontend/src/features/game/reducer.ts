@@ -1,5 +1,6 @@
 import { emptyArtwork } from '../../domain/artwork';
 import { parseConfirmation } from '../../domain/commands/parser';
+import { modeNeedsObserve } from './config';
 import { coachRejectedCommand, isHoldableIncomplete, shouldAwaitStopWord } from './coach';
 import type {
   FinalizeReason,
@@ -30,6 +31,7 @@ export const initialGameState: GameState = {
   inputMode: 'text',
   artwork: emptyArtwork(),
   deadline: null,
+  observeDeadline: null,
   startedAt: null,
   endedAt: null,
   partialText: '',
@@ -46,6 +48,7 @@ export const initialGameState: GameState = {
 export const isActivePhase = (phase: GamePhase): boolean =>
   phase === 'PREPARING' ||
   phase === 'READY' ||
+  phase === 'OBSERVING' ||
   phase === 'STARTING' ||
   phase === 'PLAYING' ||
   phase === 'FINALIZING';
@@ -197,7 +200,10 @@ export function createGameReducer(deps: GameDeps) {
           : state;
 
       case 'BEGIN':
-        if (state.phase !== 'CONFIG') return state;
+        // Homeの「すぐ遊ぶ」は IDLE、設定は CONFIG、エラー再試行は ERROR から。
+        if (state.phase !== 'CONFIG' && state.phase !== 'IDLE' && state.phase !== 'ERROR') {
+          return state;
+        }
         return {
           ...initialGameState,
           phase: 'PREPARING',
@@ -212,10 +218,31 @@ export function createGameReducer(deps: GameDeps) {
           ? { ...state, phase: 'READY' }
           : state;
 
+      case 'BEGIN_OBSERVE':
+        if (
+          state.sessionId !== action.sessionId ||
+          state.phase !== 'READY' ||
+          !state.config ||
+          !modeNeedsObserve(state.config.mode)
+        ) {
+          return state;
+        }
+        return {
+          ...state,
+          phase: 'OBSERVING',
+          observeDeadline: action.now + state.config.observeSeconds * 1000,
+          notice: { kind: 'info', text: '図形・色・大きさ・位置を覚えてください' },
+        };
+
       case 'START':
-        return state.sessionId === action.sessionId && state.phase === 'READY'
-          ? { ...state, phase: 'STARTING' }
-          : state;
+        // Classic/Practice は READY から、Memory系は観察終了後（OBSERVING）から描画へ。
+        if (
+          state.sessionId !== action.sessionId ||
+          (state.phase !== 'READY' && state.phase !== 'OBSERVING')
+        ) {
+          return state;
+        }
+        return { ...state, phase: 'STARTING', observeDeadline: null };
 
       case 'STARTED':
         if (state.sessionId !== action.sessionId || state.phase !== 'STARTING' || !state.config) {
@@ -226,6 +253,7 @@ export function createGameReducer(deps: GameDeps) {
           phase: 'PLAYING',
           startedAt: action.now,
           endedAt: null,
+          observeDeadline: null,
           deadline: action.now + state.config.drawSeconds * 1000,
           notice: { kind: 'info', text: '描画開始。声で図形を指示してください' },
         };

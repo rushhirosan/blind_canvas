@@ -13,13 +13,13 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 | TASK-007 | 3 | WebSocket契約・fake上流・サーバ制限 | REQ-SP-002, REQ-SP-003, REQ-SP-004, REQ-SP-005, REQ-SEC-001, REQ-SEC-002 | 006 | DONE |
 | TASK-008 | 3 | AudioWorklet・実APIアダプター | REQ-SP-002, REQ-SP-003, REQ-SP-004, REQ-SP-005 | 007 | DONE |
 | TASK-009 | 3 | 許可後の実API試験 | REQ-SP-005, REQ-SEC-003 | 008 | DONE（実API疎通・基本プレイまで。残検証はTASK-009の記録とHANDOFF参照） |
-| TASK-010 | 4 (P1) | 残り3モード・観察時間設定 | REQ-GM-001, REQ-GM-002, REQ-GM-003, REQ-GM-004, REQ-UI-002 | 006 | TODO |
-| TASK-011 | 4 (P1) | 合計20ステージ・全再現テスト | REQ-ST-001, REQ-ST-002 | 014 | TODO |
+| TASK-010 | 4 (P1) | 残り3モード・観察時間設定 | REQ-GM-001, REQ-GM-002, REQ-GM-003, REQ-GM-004, REQ-UI-002 | 006 | DONE |
+| TASK-011 | 4 (P1) | 合計20ステージ・全再現テスト | REQ-ST-001, REQ-ST-002 | 014 | DONE |
 | TASK-012 | 5 | 障害・モバイル・セキュリティ・CI | REQ-GM-004, REQ-SEC-001, REQ-SEC-002, REQ-SEC-003, REQ-UI-001 | 009,014 | DONE（実装・自動テストまで。実機/本番HTTPSは NOT_RUN） |
-| TASK-013 | 6 | 公開前確認・記事完成・承認後公開応募 | REQ-SEC-003, REQ-CT-003 | 012,016,017 | TODO |
+| TASK-013 | 6 | 公開前確認・記事完成・承認後公開応募 | REQ-SEC-003, REQ-CT-003 | 012,016,017 | IN_PROGRESS（チェックリスト済み。公開は BLOCKED） |
 | TASK-014 | 4 | P0の5問以上・全再現テスト | REQ-ST-001, REQ-ST-002 | 006 | DONE |
 | TASK-015 | 4 | 初回チュートリアル・結果PNG共有・音声を既定入力にする（ADR-010） | REQ-UI-003, REQ-UI-004 | 006 | DONE |
-| TASK-016 | 5 | 第三者プレイテスト・改善・再検証 | REQ-CT-002 | 009,012,015 | TODO |
+| TASK-016 | 5 | 第三者プレイテスト・改善・再検証 | REQ-CT-002 | 009,012,015 | IN_PROGRESS（キット済み。実施・集計は所有者） |
 | TASK-017 | 3〜5 | 競合比較・審査観点・記事草稿・実音声デモ | REQ-CT-001, REQ-CT-003 | 009 | IN_PROGRESS（比較・草稿済み。デモ/10発話は所有者） |
 | TASK-018 | 7 | 公開後のKPI観測・受賞結果記録 | REQ-CT-004 | 013 | TODO |
 | TASK-019 | 4 (P1) | 利用計測の方式提案・承認後のみ実装 | REQ-CT-004, REQ-SEC-001 | 006 | TODO |
@@ -33,8 +33,8 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 ## 引き継ぎ地点
 詳細は **[HANDOFF.md](HANDOFF.md)**（コードの地図・仕様と実装の差異・技術課題・所有者判断事項・再開手順）。
 
-- **現在（2026-12-01）**: TASK-001〜009・012・014・015完了。TASK-017は比較・記事草稿まで（デモは所有者待ち）。未コミット。
-- **次に着手**: **TASK-016**（第三者プレイテスト）と TASK-017残（デモ収録・10発話）。その後 TASK-013。締切 2026-12-16。
+- **現在（2026-12-01）**: TASK-001〜012・014・015完了（011含む）。016/017/013はキット・草稿・ゲートまで（実施・公開は所有者）。未コミット。
+- **次に着手（所有者）**: プレイテスト実施、デモ収録・10発話、公開承認後にデプロイ/応募。締切 2026-12-16。
 - **別エージェントへの引き継ぎ**: 最初にreview-specで実態を確認し、HANDOFFの手順で再開する。コードはブランチ `feature/classic-voice-mvp` にコミット済み（pushは未実施）。実API追加試験・デプロイ・公開・応募・pushは明示許可が必要。
 - 途中終了時はIN_PROGRESSと残りの作業を記録。未実行テストはNOT_RUN。
 
@@ -320,6 +320,44 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 - 完了: 競合/応募記事の比較表、独自性を主張しすぎない注意、審査観点と実装の対応、記事構成と再現手順・制限の草稿。
 - **残り（所有者）**: 30〜60秒デモ収録、実AmiVoiceで10種以上の発話・時間切れ・明示終了を EVIDENCE に記録、記事の埋め込みと公開前チェックリスト。追加実APIは再許可が必要。
 - 次: デモ許可が出たら収録手順を支援。並行して TASK-016。
+
+### UX — プレイ前導線の簡素化（2026-12-01）— DONE
+- 要件 / AC: REQ-UI-001（S01〜S03維持）、AC-UI-003-01（初回チュートリアル・同意省略不可）、ADR-010（開始前非送信）。
+- 変更: Home/HowTo に「すぐ遊ぶ」（既定 Classic/Normal/60秒）と同意。設定は任意。Ready は準備完了で自動開始。BEGIN を IDLE/ERROR からも許可。
+- 変更ファイル: `frontend/src/app/{App.tsx,screens/{Home,HowTo,Ready,Settings}Screen.tsx}`、`features/game/reducer.ts`、`frontend/tests/{howto-screen,game-reducer}.test.*`、`e2e/tests/{classic,voice}.spec.ts`、`docs/{TASKS,specs/UI,HANDOFF}.md`
+- 実行コマンドと結果:
+  - `frontend: typecheck` 成功 / `npm test` **275 passed** / `build` 成功
+  - `e2e: npx playwright test` **9 passed**
+  - `validate_specs.py` PASS
+- 未検証: 実機での体感（初回/2回目の導線）。TASK-016 のプレイテストで確認。
+
+### TASK-010 — DONE
+- 要件 / AC: AC-GM-001-01（Classic維持）、AC-GM-001-02（Full Blind）、REQ-GM-002（観察時間5〜60・5秒刻み）、REQ-UI-002（Blind中の非表示）、GAME 3.1/3.2/11（OBSERVING）。
+- 変更: Practice / Memory / Full Blind を設定から選択可。Memory系は READY→OBSERVING→描画。観察中は録音しない。描画中の表示制御をモード別に適用。すぐ遊ぶは引き続き Classic。
+- 変更ファイル: `frontend/src/features/game/{config,types,reducer,useGame}.ts`、`app/{App.tsx,screens/{Settings,Play,Observe,Result}Screen.tsx}`、`styles/global.css`、`frontend/tests/{game-config,game-reducer,play-screen}.test.*`、`e2e/tests/classic.spec.ts`、`docs/{TASKS,ACCEPTANCE,HANDOFF,specs/UI}.md`
+- 実行コマンドと結果:
+  - `frontend: typecheck` 成功 / `npm test` **286 passed** / `build` 成功
+  - `e2e: npx playwright test` **11 passed**（Full Blind・Practice 追加）
+  - `validate_specs.py` PASS
+- 未検証: Memory の実機通し、観察中タブ切替の体感（当時）。Hard/Expert は TASK-011 で追加。
+
+### TASK-011 — DONE
+- 要件 / AC: AC-ST-001-02（20問・6/6/5/3）、AC-ST-002-01（全発話列で100点）。
+- 変更: Easy+1・Normal+4・Hard5・Expert3 を発話列先行で生成（`scripts/build-stages-from-commands.mts`）。
+- ステージ: icecream / ship·train·gift·windmill / amusement·park·harbor·animal·camp / city·spacebase·factory。
+- 実行: `frontend` typecheck / **313 passed** / build 成功（全20再現含む）。
+
+### TASK-016 — IN_PROGRESS（キット）
+- 追加: `docs/playtest/{PLAYTEST_GUIDE,SHEET}.md`。EVIDENCE からリンク。
+- 残り: 第三者の実施・集計・重大阻害の修正再検証（所有者）。
+
+### TASK-017 — IN_PROGRESS
+- 追加: `docs/DEMO_CHECKLIST.md`、記事草稿を4モード・20問・すぐ遊ぶ導線に更新。
+- 残り: デモ収録・人の声10種表（所有者。課金あり）。
+
+### TASK-013 — IN_PROGRESS（ゲート）
+- 追加: `docs/RELEASE_CHECKLIST.md`。現状 **BLOCKED**（プレイテスト・デモ・一部実機）。
+- 残り: 所有者承認後のデプロイ・Zenn公開・応募。push/課金は再確認のうえ実行。
 
 ## 実行記録テンプレート
 - Task / Status: TODO | IN_PROGRESS | BLOCKED | DONE

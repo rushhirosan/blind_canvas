@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ShapeCanvas } from '../../components/ShapeCanvas';
+import { playVisibility } from '../../features/game/config';
 import type { GameState, TranscriptEntry } from '../../features/game/types';
 import { useNow } from '../useNow';
 
@@ -20,8 +21,8 @@ const STATUS_LABEL: Record<TranscriptEntry['status'], string> = {
 };
 
 /**
- * S05 Play（Classic）: 正解は表示、作品は非表示（AC-GM-001-01）。
- * 作品の図形・座標・サムネイルは表示せず、文字の通知だけを出す（AC-UI-002-01）。
+ * S05 Play。モードごとの表示制御（REQ-GM-001 / AC-GM-001-01 / AC-GM-001-02）。
+ * Blind 中は作品の図形・座標・サムネイルを出さず、文字の通知だけを出す（AC-UI-002-01）。
  */
 export function PlayScreen({ state, onSubmitText, onConfirmClear, onFinish, onAbort }: Props) {
   const [text, setText] = useState('');
@@ -29,6 +30,8 @@ export function PlayScreen({ state, onSubmitText, onConfirmClear, onFinish, onAb
   const now = useNow(playing);
   const remaining =
     state.deadline === null ? null : Math.max(0, Math.ceil((state.deadline - now) / 1000));
+  const mode = state.config?.mode ?? 'classic';
+  const { showTarget, showArtwork } = playVisibility(mode);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -55,11 +58,19 @@ export function PlayScreen({ state, onSubmitText, onConfirmClear, onFinish, onAb
       <div className="play-grid">
         <figure>
           <figcaption>お題</figcaption>
-          {state.stage && <ShapeCanvas shapes={state.stage.shapes} label="お題の絵" />}
+          {showTarget && state.stage ? (
+            <ShapeCanvas shapes={state.stage.shapes} label="お題の絵" />
+          ) : (
+            <div className="hidden-canvas">記憶を頼りに描画中</div>
+          )}
         </figure>
         <figure>
           <figcaption>あなたの作品</figcaption>
-          <div className="hidden-canvas">最後まで見えません</div>
+          {showArtwork ? (
+            <ShapeCanvas shapes={state.artwork.shapes} label="あなたの作品" />
+          ) : (
+            <div className="hidden-canvas">最後まで見えません</div>
+          )}
         </figure>
       </div>
 

@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { modeNeedsObserve } from '../features/game/config';
 import { defaultDeps } from '../features/game/deps';
 import { useGame } from '../features/game/useGame';
 import { useSpeechProvider } from '../features/speech/useSpeechProvider';
 import { ErrorScreen } from './screens/ErrorScreen';
 import { hasSeenHowTo, HowToScreen } from './screens/HowToScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { ObserveScreen } from './screens/ObserveScreen';
 import { PlayScreen } from './screens/PlayScreen';
 import { ReadyScreen } from './screens/ReadyScreen';
 import { ResultScreen } from './screens/ResultScreen';
-import { SettingsScreen } from './screens/SettingsScreen';
+import { resolveQuickStart, SettingsScreen } from './screens/SettingsScreen';
 
 type IdleView = 'home' | 'howto';
 
@@ -24,18 +26,37 @@ export function App() {
     setIdleView('home');
     game.openConfig();
   };
+
+  const startQuickPlay = () => {
+    const picked = resolveQuickStart(speechProvider);
+    if (!picked) return;
+    setIdleView('home');
+    game.begin(picked.config, picked.stage, picked.inputMode);
+  };
+
   const playFromHome = () => {
     // 初回はチュートリアル経由（AC-UI-003-01）。以降はスキップ可。
     if (!howtoSeen) {
       setIdleView('howto');
       return;
     }
-    openConfig();
+    startQuickPlay();
   };
+
   const continueFromHowTo = () => {
     setHowtoSeen(true);
-    openConfig();
+    startQuickPlay();
   };
+
+  // Ready完了: Classic/Practiceは自動開始、Memory系は観察へ（開始前は送信しない）。
+  useEffect(() => {
+    if (state.phase !== 'READY' || !state.config) return;
+    if (modeNeedsObserve(state.config.mode)) {
+      game.beginObserve();
+    } else {
+      game.start();
+    }
+  }, [state.phase, state.config, game.beginObserve, game.start]);
 
   return (
     <main>
@@ -44,17 +65,28 @@ export function App() {
         <p className="tagline">Don&apos;t draw. Just talk.</p>
       </header>
       {state.phase === 'IDLE' && idleView === 'home' && (
-        <HomeScreen onPlay={playFromHome} onHowTo={openHowTo} showFirstVisitHint={!howtoSeen} />
+        <HomeScreen
+          speechProvider={speechProvider}
+          onQuickPlay={playFromHome}
+          onSettings={openConfig}
+          onHowTo={openHowTo}
+          showFirstVisitHint={!howtoSeen}
+        />
       )}
       {state.phase === 'IDLE' && idleView === 'howto' && (
-        <HowToScreen onContinue={continueFromHowTo} onBack={() => setIdleView('home')} />
+        <HowToScreen
+          speechProvider={speechProvider}
+          onContinue={continueFromHowTo}
+          onBack={() => setIdleView('home')}
+        />
       )}
       {state.phase === 'CONFIG' && (
         <SettingsScreen speechProvider={speechProvider} onStart={game.begin} onBack={game.abort} />
       )}
       {(state.phase === 'PREPARING' || state.phase === 'READY') && (
-        <ReadyScreen state={state} onStart={game.start} onCancel={game.abort} />
+        <ReadyScreen state={state} onCancel={game.abort} />
       )}
+      {state.phase === 'OBSERVING' && <ObserveScreen state={state} onCancel={game.abort} />}
       {(state.phase === 'STARTING' || state.phase === 'PLAYING' || state.phase === 'FINALIZING') && (
         <PlayScreen
           state={state}

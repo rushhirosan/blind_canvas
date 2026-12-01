@@ -1,0 +1,47 @@
+{
+  "id": "icecream-01",
+  "title": "アイスクリーム",
+  "difficulty": "easy",
+  "shapes": [
+    {
+      "id": "s1",
+      "type": "triangle",
+      "color": "brown",
+      "x": 0.5,
+      "y": 0.8,
+      "w": 0.3,
+      "h": 0.3,
+      "rotation": 0
+    },
+    {
+      "id": "s2",
+      "type": "circle",
+      "color": "pink",
+      "x": 0.5,
+      "y": 0.5,
+      "w": 0.3,
+      "h": 0.3,
+      "rotation": 0
+    },
+    {
+      "id": "s3",
+      "type": "circle",
+      "color": "red",
+      "x": 0.5,
+      "y": 0.26,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    },
+    {
+      "id": "s4",
+      "type": "circle",
+      "color": "yellow",
+      "x": 0.8,
+      "y": 0.2,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    }
+  ]
+}

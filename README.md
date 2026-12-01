@@ -7,7 +7,7 @@ Don't draw. Just talk.
 ## 現在の状態（2026-12-01）
 
 - **Classic**がテキスト（mock）とマイク音声（AmiVoice）で、遊び方 → 設定 → 準備 → 描画 → 採点 → 結果（PNG共有）→ 再挑戦まで完結（TASK-001〜009、014、015）。
-- 公開ステージは7問（Easy 5・Normal 2）。既定は **音声入力**（サーバが `amivoice` のとき）／ Normal・60秒。
+- 公開ステージは20問（Easy6・Normal6・Hard5・Expert3）。既定は **音声入力**（サーバが `amivoice` のとき）／ Classic・Normal・60秒。「すぐ遊ぶ」で開始、詳細は設定から。
 - **TASK-012（実装分）**: エラー再試行、マイク track 終了検知、Docker＋静的配信、`TRUST_PROXY`、GitHub Actions CI、使用量監視手順。
 - **未完了（P0）**: 実機（iOS Safari / Android）確認、本番 HTTPS 上の WebSocket 確認、競合記事のデモ収録・人の声10種記録（TASK-017残）、第三者プレイテスト（TASK-016）、公開・応募（TASK-013）。
 - コードはブランチ `feature/classic-voice-mvp`。**push・公開・課金は所有者の明示許可後**。

@@ -3,12 +3,13 @@ import type { GameConfig, Stage } from '../../domain/drawing/types';
 import type { ScoreResult } from '../../domain/scoring/types';
 import type { InputMode } from '../speech/factory';
 
-/** docs/specs/GAME.md 11。Memory系のOBSERVINGはP1のため未実装。 */
+/** docs/specs/GAME.md 11。Memory / Full Blind は OBSERVING を挟む。 */
 export type GamePhase =
   | 'IDLE'
   | 'CONFIG'
   | 'PREPARING'
   | 'READY'
+  | 'OBSERVING'
   | 'STARTING'
   | 'PLAYING'
   | 'FINALIZING'
@@ -55,6 +56,8 @@ export type GameState = {
   artwork: Artwork;
   /** performance.now() 基準の描画期限(ms) */
   deadline: number | null;
+  /** performance.now() 基準の観察期限(ms)。Memory系のみ。 */
+  observeDeadline: number | null;
   /** performance.now() 基準の描画開始時刻。結果のタイム表示用。 */
   startedAt: number | null;
   /** FINALIZING に入った時刻。経過時間の算出に使う。 */
@@ -94,6 +97,7 @@ export type GameAction =
   | { type: 'OPEN_CONFIG' }
   | { type: 'BEGIN'; sessionId: number; config: GameConfig; stage: Stage; inputMode?: InputMode }
   | { type: 'READY'; sessionId: number }
+  | { type: 'BEGIN_OBSERVE'; sessionId: number; now: number }
   | { type: 'START'; sessionId: number }
   | { type: 'STARTED'; sessionId: number; now: number }
   | { type: 'PARTIAL'; sessionId: number; text: string }

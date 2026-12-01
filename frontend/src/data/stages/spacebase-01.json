@@ -1,0 +1,137 @@
+{
+  "id": "spacebase-01",
+  "title": "宇宙基地",
+  "difficulty": "expert",
+  "shapes": [
+    {
+      "id": "s1",
+      "type": "rectangle",
+      "color": "gray",
+      "x": 0.5,
+      "y": 0.8,
+      "w": 0.42,
+      "h": 0.21,
+      "rotation": 0
+    },
+    {
+      "id": "s2",
+      "type": "circle",
+      "color": "gray",
+      "x": 0.5,
+      "y": 0.5,
+      "w": 0.45,
+      "h": 0.45,
+      "rotation": 0
+    },
+    {
+      "id": "s3",
+      "type": "rectangle",
+      "color": "blue",
+      "x": 0.2,
+      "y": 0.5,
+      "w": 0.21,
+      "h": 0.42,
+      "rotation": 0
+    },
+    {
+      "id": "s4",
+      "type": "rectangle",
+      "color": "blue",
+      "x": 0.8,
+      "y": 0.5,
+      "w": 0.21,
+      "h": 0.42,
+      "rotation": 0
+    },
+    {
+      "id": "s5",
+      "type": "circle",
+      "color": "yellow",
+      "x": 0.5,
+      "y": 0.2,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    },
+    {
+      "id": "s6",
+      "type": "circle",
+      "color": "white",
+      "x": 0.2,
+      "y": 0.2,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    },
+    {
+      "id": "s7",
+      "type": "circle",
+      "color": "orange",
+      "x": 0.8,
+      "y": 0.2,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    },
+    {
+      "id": "s8",
+      "type": "circle",
+      "color": "red",
+      "x": 0.5,
+      "y": 0.5,
+      "w": 0.1,
+      "h": 0.1,
+      "rotation": 0
+    },
+    {
+      "id": "s9",
+      "type": "line",
+      "color": "black",
+      "x": 0.2,
+      "y": 0.8,
+      "w": 0.3,
+      "h": 0.02,
+      "rotation": 0
+    },
+    {
+      "id": "s10",
+      "type": "line",
+      "color": "black",
+      "x": 0.8,
+      "y": 0.8,
+      "w": 0.3,
+      "h": 0.02,
+      "rotation": 0
+    },
+    {
+      "id": "s11",
+      "type": "rectangle",
+      "color": "skyblue",
+      "x": 0.5,
+      "y": 0.2,
+      "w": 0.1,
+      "h": 0.1,
+      "rotation": 0
+    },
+    {
+      "id": "s12",
+      "type": "rectangle",
+      "color": "brown",
+      "x": 0.5,
+      "y": 0.8,
+      "w": 0.1,
+      "h": 0.1,
+      "rotation": 0
+    },
+    {
+      "id": "s13",
+      "type": "circle",
+      "color": "green",
+      "x": 0.5,
+      "y": 0.5,
+      "w": 0.1,
+      "h": 0.1,
+      "rotation": 0
+    }
+  ]
+}

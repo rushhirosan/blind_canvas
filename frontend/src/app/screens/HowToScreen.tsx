@@ -1,3 +1,7 @@
+import { useState } from 'react';
+import type { SpeechProviderStatus } from '../../features/speech/useSpeechProvider';
+import { defaultInputMode } from './SettingsScreen';
+
 /** 初回チュートリアル（REQ-UI-003 / AC-UI-003-01）。 */
 
 export const HOWTO_SEEN_KEY = 'blind-canvas:howto-seen';
@@ -19,11 +23,17 @@ export function markHowToSeen(): void {
 }
 
 type Props = {
+  speechProvider: SpeechProviderStatus;
   onContinue: () => void;
   onBack: () => void;
 };
 
-export function HowToScreen({ onContinue, onBack }: Props) {
+export function HowToScreen({ speechProvider, onContinue, onBack }: Props) {
+  const [consented, setConsented] = useState(false);
+  const voiceDefault = defaultInputMode(speechProvider) === 'voice';
+  const loading = speechProvider === 'loading';
+  const canContinue = !loading && (!voiceDefault || consented);
+
   const continueAndRemember = () => {
     markHowToSeen();
     onContinue();
@@ -63,16 +73,42 @@ export function HowToScreen({ onContinue, onBack }: Props) {
         </div>
       </dl>
 
-      <p className="hint">
-        マイクへの送信同意は設定画面で確認します（省略できません）。この説明はホームの「遊び方」からいつでも再表示できます。
-      </p>
+      <p className="hint">この説明はホームの「遊び方」からいつでも再表示できます。難易度や時間は「設定」から変更できます。</p>
+
+      {voiceDefault && (
+        <div className="consent">
+          <p>
+            描画指示の音声を、サーバ経由で音声認識サービス（AmiVoice）へ送信します。
+            アプリは音声や文字起こしを保存しません。
+          </p>
+          <label>
+            <input
+              type="checkbox"
+              checked={consented}
+              onChange={(e) => setConsented(e.target.checked)}
+            />
+            音声が外部サービスへ送信されることに同意します
+          </label>
+        </div>
+      )}
+      {loading && (
+        <p className="hint" role="status">
+          音声認識の利用可否を確認中…
+        </p>
+      )}
 
       <div className="actions">
         <button type="button" onClick={onBack}>
           戻る
         </button>
-        <button type="button" className="primary" onClick={continueAndRemember} autoFocus>
-          設定へ進む
+        <button
+          type="button"
+          className="primary"
+          onClick={continueAndRemember}
+          disabled={!canContinue}
+          autoFocus
+        >
+          すぐ遊ぶ
         </button>
       </div>
     </section>

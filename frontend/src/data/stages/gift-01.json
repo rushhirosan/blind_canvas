@@ -1,0 +1,67 @@
+{
+  "id": "gift-01",
+  "title": "プレゼント箱",
+  "difficulty": "normal",
+  "shapes": [
+    {
+      "id": "s1",
+      "type": "rectangle",
+      "color": "red",
+      "x": 0.5,
+      "y": 0.5,
+      "w": 0.3,
+      "h": 0.3,
+      "rotation": 0
+    },
+    {
+      "id": "s2",
+      "type": "line",
+      "color": "yellow",
+      "x": 0.5,
+      "y": 0.2,
+      "w": 0.3,
+      "h": 0.02,
+      "rotation": 0
+    },
+    {
+      "id": "s3",
+      "type": "line",
+      "color": "yellow",
+      "x": 0.5,
+      "y": 0.5,
+      "w": 0.3,
+      "h": 0.02,
+      "rotation": 90
+    },
+    {
+      "id": "s4",
+      "type": "triangle",
+      "color": "pink",
+      "x": 0.5,
+      "y": 0.2,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    },
+    {
+      "id": "s5",
+      "type": "circle",
+      "color": "orange",
+      "x": 0.2,
+      "y": 0.2,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    },
+    {
+      "id": "s6",
+      "type": "circle",
+      "color": "orange",
+      "x": 0.8,
+      "y": 0.2,
+      "w": 0.18,
+      "h": 0.18,
+      "rotation": 0
+    }
+  ]
+}

@@ -58,6 +58,37 @@ describe('状態遷移', () => {
     expect(s.artwork.shapes).toHaveLength(0);
   });
 
+  it('IDLEからBEGINできる（すぐ遊ぶ）', () => {
+    const s = run([{ type: 'BEGIN', sessionId: 1, config, stage }]);
+    expect(s.phase).toBe('PREPARING');
+    expect(s.config?.stageId).toBe(stage.id);
+  });
+
+  it('Memoryは READY→OBSERVING→STARTING と進む', () => {
+    const memoryConfig = { ...config, mode: 'memory' as const, observeSeconds: 15 };
+    const observing = run([
+      { type: 'OPEN_CONFIG' },
+      { type: 'BEGIN', sessionId: 1, config: memoryConfig, stage },
+      { type: 'READY', sessionId: 1 },
+      { type: 'BEGIN_OBSERVE', sessionId: 1, now: T0 },
+    ]);
+    expect(observing.phase).toBe('OBSERVING');
+    expect(observing.observeDeadline).toBe(T0 + 15_000);
+    const starting = run([{ type: 'START', sessionId: 1 }], observing);
+    expect(starting.phase).toBe('STARTING');
+    expect(starting.observeDeadline).toBeNull();
+  });
+
+  it('Classicは READY から観察に入れない', () => {
+    const s = run([
+      { type: 'OPEN_CONFIG' },
+      { type: 'BEGIN', sessionId: 1, config, stage },
+      { type: 'READY', sessionId: 1 },
+      { type: 'BEGIN_OBSERVE', sessionId: 1, now: T0 },
+    ]);
+    expect(s.phase).toBe('READY');
+  });
+
   it('不正な順序の遷移は無視する（READY前のSTARTなど）', () => {
     const s = run([{ type: 'OPEN_CONFIG' }, { type: 'BEGIN', sessionId: 1, config, stage }, { type: 'START', sessionId: 1 }]);
     expect(s.phase).toBe('PREPARING');

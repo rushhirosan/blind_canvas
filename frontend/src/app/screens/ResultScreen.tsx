@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ShapeCanvas } from '../../components/ShapeCanvas';
+import { modeLabel } from '../../features/game/config';
 import type { GameState } from '../../features/game/types';
 import {
   buildResultShareCanvas,
@@ -18,6 +19,7 @@ export function ResultScreen({ state, onRetry, onHome }: Props) {
   if (!stage || !result) return null;
 
   const canShare = !result.incomplete;
+  const modeName = modeLabel(config?.mode ?? 'classic');
 
   const shareResult = async () => {
     if (!canShare || sharing) return;
@@ -26,7 +28,7 @@ export function ResultScreen({ state, onRetry, onHome }: Props) {
     try {
       const canvas = buildResultShareCanvas({
         gameName: 'Blind Canvas',
-        modeLabel: 'Classic',
+        modeLabel: modeName,
         stageTitle: stage.title,
         score: result.score.score,
         elapsedMs: result.elapsedMs,
@@ -62,7 +64,7 @@ export function ResultScreen({ state, onRetry, onHome }: Props) {
         <span className="score-value">{result.score.score}</span> / 100
       </p>
       <p className="result-meta" aria-label={`タイム ${formatElapsed(result.elapsedMs)}`}>
-        モード: Classic
+        モード: {modeName}
         {config?.custom ? '（Custom）' : ''} ／ タイム: {formatElapsed(result.elapsedMs)}
         （点数には加算しません）
       </p>

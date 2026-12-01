@@ -1,12 +1,31 @@
+import { useState } from 'react';
+import type { SpeechProviderStatus } from '../../features/speech/useSpeechProvider';
+import { defaultInputMode } from './SettingsScreen';
+
 type Props = {
-  onPlay: () => void;
+  speechProvider: SpeechProviderStatus;
+  onQuickPlay: () => void;
+  onSettings: () => void;
   onHowTo: () => void;
   /** 初回は遊び方未確認の案内を出す */
   showFirstVisitHint?: boolean;
 };
 
-/** S01 Home */
-export function HomeScreen({ onPlay, onHowTo, showFirstVisitHint = false }: Props) {
+/** S01 Home。既定設定ですぐ遊ぶ（詳細は設定へ）。 */
+export function HomeScreen({
+  speechProvider,
+  onQuickPlay,
+  onSettings,
+  onHowTo,
+  showFirstVisitHint = false,
+}: Props) {
+  const [consented, setConsented] = useState(false);
+  const voiceDefault = defaultInputMode(speechProvider) === 'voice';
+  const loading = speechProvider === 'loading';
+  // 初回は遊び方へ進むだけなので同意は HowTo 側。以降のすぐ遊ぶはここで同意。
+  const requireConsent = voiceDefault && !showFirstVisitHint;
+  const canQuickPlay = !loading && (!requireConsent || consented);
+
   return (
     <section aria-labelledby="home-title">
       <h2 id="home-title">声だけで絵を再現しよう</h2>
@@ -14,17 +33,55 @@ export function HomeScreen({ onPlay, onHowTo, showFirstVisitHint = false }: Prop
         お題の絵を見ながら、図形・色・位置・大きさを声で指示します。作った絵は最後まで見えません。
         結果発表で、正解とのギャップを楽しんでください。
       </p>
+      <p className="hint">すぐ遊ぶと Classic・Normal・60秒・おまかせお題で開始します。</p>
       {showFirstVisitHint && (
         <p className="hint" role="status">
-          初めての方は、先に「遊び方」でルールと発話例を確認できます。
+          初めての方は、先に遊び方（ルールと発話例）を確認します。
         </p>
       )}
+
+      {requireConsent && (
+        <div className="consent">
+          <p>
+            描画指示の音声を、サーバ経由で音声認識サービス（AmiVoice）へ送信します。
+            アプリは音声や文字起こしを保存しません。
+          </p>
+          <label>
+            <input
+              type="checkbox"
+              checked={consented}
+              onChange={(e) => setConsented(e.target.checked)}
+            />
+            音声が外部サービスへ送信されることに同意します
+          </label>
+        </div>
+      )}
+      {loading && (
+        <p className="hint" role="status">
+          音声認識の利用可否を確認中…
+        </p>
+      )}
+      {!loading && !voiceDefault && (
+        <p className="hint">
+          この環境ではテキスト入力で遊びます（マイクは使いません）。音声にする場合は設定から切り替えられます。
+        </p>
+      )}
+
       <div className="actions">
         <button type="button" onClick={onHowTo}>
           遊び方
         </button>
-        <button type="button" className="primary" onClick={onPlay} autoFocus>
-          Play
+        <button type="button" onClick={onSettings}>
+          設定
+        </button>
+        <button
+          type="button"
+          className="primary"
+          onClick={onQuickPlay}
+          disabled={!canQuickPlay}
+          autoFocus
+        >
+          すぐ遊ぶ
         </button>
       </div>
     </section>

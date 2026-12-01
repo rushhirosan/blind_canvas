@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { PlayScreen } from '../src/app/screens/PlayScreen';
 import { emptyArtwork } from '../src/domain/artwork';
 import type { Shape, Stage } from '../src/domain/drawing/types';
+import { createGameConfig } from '../src/features/game/config';
 import { initialGameState } from '../src/features/game/reducer';
 import type { GameState } from '../src/features/game/types';
 
@@ -17,6 +18,7 @@ const state: GameState = {
   ...initialGameState,
   phase: 'PLAYING',
   sessionId: 1,
+  config: createGameConfig('classic', 'easy', 120, 'st'),
   stage,
   deadline: performance.now() + 60_000,
   artwork: { ...emptyArtwork(), shapes: [circle], nextId: 2 },
@@ -70,5 +72,53 @@ describe('Classic表示制御 / Blind', () => {
     expect(logHtml).toContain('ヒント');
     expect(logHtml).toContain('言い方のコツ');
     expect(logHtml).not.toMatch(/x":0\./);
+  });
+});
+
+describe('P1モード表示制御', () => {
+  it('Practice: 正解も作品も表示', () => {
+    const html = renderToStaticMarkup(
+      <PlayScreen
+        state={{ ...state, config: createGameConfig('practice', 'easy', 120, 'st') }}
+        onSubmitText={() => true}
+        onConfirmClear={() => {}}
+        onFinish={() => {}}
+        onAbort={() => {}}
+      />,
+    );
+    expect(html).toContain('aria-label="お題の絵"');
+    expect(html).toContain('aria-label="あなたの作品"');
+    expect(html).toContain('#E5484D');
+  });
+
+  it('AC-GM-001-02: Full Blind の描画中は正解も作品も非表示', () => {
+    const html = renderToStaticMarkup(
+      <PlayScreen
+        state={{ ...state, config: createGameConfig('full-blind', 'normal', 60, 'st', 15) }}
+        onSubmitText={() => true}
+        onConfirmClear={() => {}}
+        onFinish={() => {}}
+        onAbort={() => {}}
+      />,
+    );
+    expect(html).not.toContain('aria-label="お題の絵"');
+    expect(html).not.toContain('aria-label="あなたの作品"');
+    expect(html).toContain('記憶を頼りに描画中');
+    expect(html).toContain('最後まで見えません');
+  });
+
+  it('Memory: 正解は非表示、作品は表示', () => {
+    const html = renderToStaticMarkup(
+      <PlayScreen
+        state={{ ...state, config: createGameConfig('memory', 'normal', 60, 'st', 15) }}
+        onSubmitText={() => true}
+        onConfirmClear={() => {}}
+        onFinish={() => {}}
+        onAbort={() => {}}
+      />,
+    );
+    expect(html).not.toContain('aria-label="お題の絵"');
+    expect(html).toContain('aria-label="あなたの作品"');
+    expect(html).toContain('#E5484D');
   });
 });

@@ -24,9 +24,11 @@
 
 ## 第三者プレイテスト（匿名、同意済みのみ）
 
+手順・記録用紙: [playtest/PLAYTEST_GUIDE.md](playtest/PLAYTEST_GUIDE.md) / [playtest/SHEET.md](playtest/SHEET.md)
+
 | 実施日 | 参加人数 | 初回完了数 | 面白さ中央値/5 | 再挑戦人数 | 重大阻害要因 | 対応・再検証 |
 |---|---:|---:|---:|---:|---|---|
-| — | — | — | — | — | NOT_RUN（TASK-016） | — |
+| — | — | — | — | — | NOT_RUN（キット用意済み。実施は所有者） | — |
 
 自由記述は匿名化し、本人の許可なく公表しない。
 
@@ -41,8 +43,9 @@
 
 ## 公開・応募
 
-- デモURL: 未公開（デモ動画も未収録 → 所有者作業）
+- デモURL: 未公開（収録手順: [DEMO_CHECKLIST.md](DEMO_CHECKLIST.md)）
 - 記事URL: 未公開（草稿: [article-draft.md](article-draft.md)）
+- 公開ゲート: [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) → 現状 BLOCKED（プレイテスト・デモ・実機の一部）
 - 応募日時・テーマ・確認証拠: 未応募
 - 所有者承認: 未取得
 

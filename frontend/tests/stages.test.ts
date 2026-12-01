@@ -27,6 +27,14 @@ describe('ステージ契約', () => {
     for (const stage of STAGES) expect(validateStage(stage)).toEqual([]);
   });
 
+  it('AC-ST-001-02: 全20ステージで内訳は Easy6 / Normal6 / Hard5 / Expert3', () => {
+    expect(STAGES).toHaveLength(20);
+    expect(STAGES.filter((s) => s.difficulty === 'easy')).toHaveLength(6);
+    expect(STAGES.filter((s) => s.difficulty === 'normal')).toHaveLength(6);
+    expect(STAGES.filter((s) => s.difficulty === 'hard')).toHaveLength(5);
+    expect(STAGES.filter((s) => s.difficulty === 'expert')).toHaveLength(3);
+  });
+
   it('初回用のEasyステージ（5図形）が含まれる', () => {
     expect(STAGES.some((s) => s.difficulty === 'easy' && s.shapes.length === 5)).toBe(true);
   });

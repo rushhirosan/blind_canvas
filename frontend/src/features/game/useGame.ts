@@ -90,9 +90,16 @@ export function useGame(deps: GameDeps, createAdapter: (mode: InputMode) => Spee
     [createAdapter, releaseAdapter],
   );
 
+  /** Memory / Full Blind: READY から観察フェーズへ（録音はまだ開始しない）。 */
+  const beginObserve = useCallback(() => {
+    const current = stateRef.current;
+    if (current.phase !== 'READY') return;
+    dispatch({ type: 'BEGIN_OBSERVE', sessionId: current.sessionId, now: performance.now() });
+  }, []);
+
   const start = useCallback(() => {
     const current = stateRef.current;
-    if (current.phase !== 'READY' || !current.config) return;
+    if ((current.phase !== 'READY' && current.phase !== 'OBSERVING') || !current.config) return;
     dispatch({ type: 'START', sessionId: current.sessionId });
     adapterRef.current
       ?.start(current.config.drawSeconds)
@@ -142,6 +149,27 @@ export function useGame(deps: GameDeps, createAdapter: (mode: InputMode) => Spee
     return () => window.clearTimeout(id);
   }, [phase, sessionId]);
 
+  // 観察期限: 終了したら録音・描画を開始（観察中は送信しない）。
+  useEffect(() => {
+    if (phase !== 'OBSERVING') return;
+    const tick = () => {
+      const current = stateRef.current;
+      if (
+        current.phase === 'OBSERVING' &&
+        current.observeDeadline !== null &&
+        performance.now() >= current.observeDeadline
+      ) {
+        start();
+      }
+    };
+    const id = window.setInterval(tick, TICK_INTERVAL_MS);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [phase, sessionId, start]);
+
   // 描画期限の監視。期限は performance.now() 基準なのでバックグラウンドでも伸びない。
   useEffect(() => {
     if (phase !== 'PLAYING') return;
@@ -172,5 +200,5 @@ export function useGame(deps: GameDeps, createAdapter: (mode: InputMode) => Spee
 
   useEffect(() => releaseAdapter, [releaseAdapter]);
 
-  return { state, begin, start, requestFinish, abort, openConfig, submitText, confirmClear };
+  return { state, begin, start, beginObserve, requestFinish, abort, openConfig, submitText, confirmClear };
 }
