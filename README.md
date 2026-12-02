@@ -145,7 +145,7 @@ docs/       仕様・タスク・記事草稿・EVIDENCE
 - [目的](docs/PRODUCT.md) / [仕様](docs/SPEC.md) / [検証](docs/ACCEPTANCE.md)
 - [使用量監視](docs/ops/USAGE_MONITORING.md)
 
-リリース前: `/release` または `./scripts/release.sh`（公開デプロイは所有者承認後）。
+リリース: `/release --ship` または `./scripts/release.sh --ship`（チェック → push main → Fly デプロイ）。チェックのみは引数なし。
 
 ## 公式資料
 

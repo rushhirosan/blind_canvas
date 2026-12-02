@@ -33,7 +33,7 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 ## 引き継ぎ地点
 詳細は **[HANDOFF.md](HANDOFF.md)**（コードの地図・仕様と実装の差異・技術課題・所有者判断事項・再開手順）。
 
-- **現在（2026-12-03）**: TASK-001〜012・014・015完了。Fly AmiVoice 公開済（voice-canvas-app）。ホーム「条件を選ぶ」／低スコア文言「残念！」へコピー更新。016/017/013はプレイテスト・デモ動画・Zenn/応募が残。
+- **現在（2026-12-03）**: TASK-001〜012・014・015完了。Fly AmiVoice 公開済（voice-canvas-app）。`release.sh --ship` が Fly デプロイまで含む。ホーム「条件を選ぶ」／「残念！」。016/017/013はプレイテスト・デモ動画・Zenn/応募が残。
 - **次に着手（所有者）**: 公開URLで音声通し確認、プレイテスト、デモ収録・10発話、Zenn公開・応募。締切 2026-12-16。
 - **別エージェントへの引き継ぎ**: 最初にreview-specで実態を確認し、HANDOFFの手順で再開する。コードはブランチ `feature/classic-voice-mvp` にコミット済み（pushは未実施）。実API追加試験・デプロイ・公開・応募・pushは明示許可が必要。
 - 途中終了時はIN_PROGRESSと残りの作業を記録。未実行テストはNOT_RUN。
@@ -264,7 +264,7 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 - 検証: `npm test` 262 passed。
 
 ### `/release` コマンド（2026-11-29）
-- 追加: `.cursor/commands/release.md`、`scripts/release.sh`（他リポと同型。チェック→任意 commit/push。`--deploy` は TASK-012 まで BLOCKED）
+- 追加: `.cursor/commands/release.md`、`scripts/release.sh`（チェック→任意 commit/push）。**2026-12-03**: `--ship` / `--deploy` で Fly（`fly.toml`）へデプロイするよう接続。
 - 検証: `./scripts/release.sh` → frontend 210 / backend 93 / validate_specs PASS / secret scan OK。未コミット（説明口調対応とまとめて ship 可）。
 
 ### TASK-014 — DONE

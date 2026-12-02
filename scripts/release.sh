@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# リリース前チェック → 任意でコミット → 任意で push（origin main）
-# デプロイ（Docker/Fly）は TASK-012 未整備のため --deploy は失敗する。
+# リリース前チェック → 任意でコミット → 任意で push（origin main）→ 任意で Fly デプロイ
 #
 # 使い方:
 #   ./scripts/release.sh
 #   ./scripts/release.sh --e2e
 #   ./scripts/release.sh --commit "feat: something" --push
 #   ./scripts/release.sh --ship
-#     → チェック後、自動コミット（件名＋パス一覧）→ origin main へ push
+#     → チェック後、自動コミット → origin main へ push → fly deploy
+#   ./scripts/release.sh --deploy
+#     → チェック後、fly deploy のみ（commit/push なし）
 
 set -euo pipefail
 
@@ -38,6 +39,7 @@ while [[ $# -gt 0 ]]; do
     --ship)
       DO_SHIP=true
       DO_PUSH=true
+      DO_DEPLOY=true
       shift
       ;;
     --e2e)
@@ -50,16 +52,17 @@ Usage: $0 [options]
 
   (no args)     frontend typecheck/test/build、backend pytest、validate_specs、secret scan
   --e2e         上記に加えて Playwright E2E（要 Chrome）
-  --ship        上記のあと、自動コミット → origin main へ push（デプロイはしない）
+  --ship        上記のあと、自動コミット → origin main へ push → Fly デプロイ
   --commit MSG  手動メッセージでコミット（チェック通過後）
   --push        --commit または --ship と併用。origin main へ push（ローカルは main 必須）
-  --deploy      未実装（TASK-012）。実行すると BLOCKED で終了
+  --deploy      チェック後に Fly デプロイ（fly.toml の app。マシンは 1 台）
 
 例:
   $0
   $0 --e2e
-  $0 --commit "fix: tip copy" --push
+  $0 --commit "fix: tip copy" --push --deploy
   $0 --ship
+  $0 --deploy
 EOF
       exit 0
       ;;
@@ -166,9 +169,43 @@ assert_on_main_branch() {
   local cur
   cur="$(git branch --show-current)"
   if [[ "$cur" != "main" ]]; then
-    echo "ERROR: push は main ブランチでのみ実行してください（現在: ${cur}）。git switch main してから再実行してください。"
+    echo "ERROR: push / 本番デプロイは main ブランチでのみ実行してください（現在: ${cur}）。git switch main してから再実行してください。"
     exit 1
   fi
+}
+
+fly_app_name() {
+  local name
+  name="$(awk -F'"' '/^app[[:space:]]*=/ {print $2; exit}' "$ROOT/fly.toml")"
+  if [[ -z "$name" ]]; then
+    echo "ERROR: fly.toml から app 名を読めません" >&2
+    exit 1
+  fi
+  echo "$name"
+}
+
+deploy_fly() {
+  local app url health
+  if ! command -v fly >/dev/null 2>&1; then
+    echo "ERROR: fly CLI がありません。https://fly.io/docs/hands-on/install-flyctl/ を参照してください。"
+    exit 1
+  fi
+  assert_on_main_branch
+  app="$(fly_app_name)"
+  url="https://${app}.fly.dev"
+  echo "==> fly deploy -a ${app} --ha=false"
+  fly deploy -a "$app" --ha=false
+  # 既存デプロイで HA の 2 台が残っている場合に 1 台へ戻す
+  fly scale count 1 --yes -a "$app" >/dev/null
+  echo "==> health check ${url}/api/health"
+  health="$(curl -fsS -m 60 "${url}/api/health")"
+  echo "  ${health}"
+  if [[ "$health" != *"\"status\":\"ok\""* ]]; then
+    echo "ERROR: health が ok ではありません"
+    exit 1
+  fi
+  curl -fsS -m 45 -o /dev/null "${url}/"
+  echo "OK: デプロイ完了 → ${url}/"
 }
 
 backend_python() {
@@ -234,7 +271,7 @@ if [[ "$FOUND" -ne 0 ]]; then
   exit 1
 fi
 
-echo "OK: チェック完了（release-check: 実機・実API・第三者テスト・公開URLは別途。未確認は NOT_RUN）"
+echo "OK: チェック完了（release-check: 実機・実API・第三者テスト・公開ゲートは別途。未確認は NOT_RUN）"
 
 # --- git / push / deploy（チェック完了後のみ）---
 
@@ -268,9 +305,7 @@ if [[ "$DO_PUSH" == true ]]; then
 fi
 
 if [[ "$DO_DEPLOY" == true ]]; then
-  echo "BLOCKED: 本番デプロイは未整備です（TASK-012: Docker / 静的配信 / Fly.io 等）。"
-  echo "チェックと push までは --ship または --commit … --push を使ってください。"
-  exit 1
+  deploy_fly
 fi
 
 echo "OK: 完了"

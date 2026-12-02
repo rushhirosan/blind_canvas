@@ -53,8 +53,18 @@ fly secrets set \
 
 本機に Docker が無くても、Fly のリモートビルダで構築できる。
 
+通常のリリース（チェック → 必要なら commit/push → デプロイ）:
+
 ```bash
-fly deploy
+./scripts/release.sh --ship          # 自動コミット + push main + deploy
+./scripts/release.sh --deploy        # チェック後に deploy のみ
+```
+
+手動だけなら:
+
+```bash
+fly deploy --ha=false
+fly scale count 1 --yes
 ```
 
 完了後:
