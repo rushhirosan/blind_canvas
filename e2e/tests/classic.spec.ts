@@ -11,13 +11,13 @@ async function startGame(page: import('@playwright/test').Page) {
   // 初回チュートリアルをスキップ（TASK-015）。詳細設定経由で mock 用テキストと Easy を選ぶ。
   await page.evaluate(() => localStorage.setItem('blind-canvas:howto-seen', '1'));
   await page.reload();
-  await page.getByRole('button', { name: '設定' }).click();
+  await page.getByRole('button', { name: '条件を選ぶ' }).click();
   // health 取得前でもテキストは選べる。既定音声に上書きされないことを兼ねて明示選択。
   await page.getByRole('radio', { name: 'テキスト入力（練習・開発用）' }).check();
   // 既定は Normal。house-01 の発話列で100点にするため Easy のお題を明示する。
   await page.getByRole('radio', { name: 'Easy' }).check();
   await page.getByLabel('お題').selectOption('house-01');
-  await page.getByRole('button', { name: 'この設定で進む' }).click();
+  await page.getByRole('button', { name: 'この条件で進む' }).click();
   // Ready完了で自動開始
   await expect(page.getByRole('timer')).toContainText('残り', { timeout: 15_000 });
 }
@@ -47,9 +47,9 @@ test('Classicの1ゲームがmockで完結し、再現すると100点になる�
   await expect(page.getByRole('img', { name: 'あなたの作品' })).toBeVisible();
   await expect(page.getByText('図形の一致')).toBeVisible();
 
-  // 再挑戦で設定画面に戻る
+  // 再挑戦で条件選択に戻る
   await page.getByRole('button', { name: 'もう一度' }).click();
-  await expect(page.getByRole('heading', { name: '設定' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '条件を選ぶ' })).toBeVisible();
 });
 
 test('空の作品で「完成して終了」ボタンを押すと0点で結果が出る（空の作品は0点）', async ({ page }) => {
@@ -82,7 +82,7 @@ test('描画時間を75秒にするとCustomと表示される（AC-GM-002-01）
   await page.goto('/');
   await page.evaluate(() => localStorage.setItem('blind-canvas:howto-seen', '1'));
   await page.reload();
-  await page.getByRole('button', { name: '設定' }).click();
+  await page.getByRole('button', { name: '条件を選ぶ' }).click();
   const slider = page.getByRole('slider');
   await slider.fill('75');
   await expect(page.getByText('Custom')).toBeVisible();
@@ -107,10 +107,10 @@ test('初回は遊び方を確認してからClassic開始へ進める（AC-UI-0
   await expect(page.getByRole('status').filter({ hasText: /準備/ })).toBeVisible({ timeout: 15_000 });
 });
 
-test('中断するとマイク・接続を解放して設定へ戻る', async ({ page }) => {
+test('中断するとマイク・接続を解放して条件選択へ戻る', async ({ page }) => {
   await startGame(page);
   await page.getByRole('button', { name: '中断' }).click();
-  await expect(page.getByRole('heading', { name: '設定' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '条件を選ぶ' })).toBeVisible();
 });
 
 test('制限時間が来ると入力を止めて自動で採点・結果表示する（REQ-GM-003）', async ({ page }) => {
@@ -128,11 +128,11 @@ test('Full Blind: 観察後の描画では正解も作品も非表示（AC-GM-00
   await page.goto('/');
   await page.evaluate(() => localStorage.setItem('blind-canvas:howto-seen', '1'));
   await page.reload();
-  await page.getByRole('button', { name: '設定' }).click();
+  await page.getByRole('button', { name: '条件を選ぶ' }).click();
   await page.getByRole('radio', { name: /Full Blind/ }).check();
   await page.getByRole('radio', { name: 'テキスト入力（練習・開発用）' }).check();
   await page.getByRole('slider', { name: /観察時間/ }).fill('5');
-  await page.getByRole('button', { name: 'この設定で進む' }).click();
+  await page.getByRole('button', { name: 'この条件で進む' }).click();
 
   await expect(page.getByRole('heading', { name: '記憶フェーズ' })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('img', { name: 'お題の絵' })).toBeVisible();
@@ -150,10 +150,10 @@ test('Practice: 描画中に正解と作品の両方が見える', async ({ page
   await page.goto('/');
   await page.evaluate(() => localStorage.setItem('blind-canvas:howto-seen', '1'));
   await page.reload();
-  await page.getByRole('button', { name: '設定' }).click();
+  await page.getByRole('button', { name: '条件を選ぶ' }).click();
   await page.getByRole('radio', { name: /Practice/ }).check();
   await page.getByRole('radio', { name: 'テキスト入力（練習・開発用）' }).check();
-  await page.getByRole('button', { name: 'この設定で進む' }).click();
+  await page.getByRole('button', { name: 'この条件で進む' }).click();
   await expect(page.getByRole('timer', { name: '残り時間' })).toContainText('残り', { timeout: 15_000 });
   await expect(page.getByRole('img', { name: 'お題の絵' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'あなたの作品' })).toBeVisible();

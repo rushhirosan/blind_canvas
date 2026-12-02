@@ -12,7 +12,7 @@ type Props = {
   showFirstVisitHint?: boolean;
 };
 
-/** S01 Home。既定設定ですぐ遊ぶ（詳細は設定へ）。 */
+/** S01 Home。既定条件ですぐ遊ぶ（詳細は条件を選ぶへ）。 */
 export function HomeScreen({
   speechProvider,
   onQuickPlay,
@@ -67,7 +67,7 @@ export function HomeScreen({
       )}
       {!loading && !voiceDefault && (
         <p className="hint">
-          この環境ではテキスト入力で遊びます（マイクは使いません）。音声にする場合は設定から切り替えられます。
+          この環境ではテキスト入力で遊びます（マイクは使いません）。音声にする場合は「条件を選ぶ」から切り替えられます。
         </p>
       )}
 
@@ -78,7 +78,7 @@ export function HomeScreen({
         </button>
         <button type="button" className="btn-with-icon" onClick={onSettings}>
           <GearIcon />
-          設定
+          条件を選ぶ
         </button>
         <button
           type="button"

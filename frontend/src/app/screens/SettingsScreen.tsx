@@ -106,7 +106,7 @@ export function SettingsScreen({ speechProvider, onStart, onBack }: Props) {
 
   return (
     <section aria-labelledby="settings-title">
-      <h2 id="settings-title">設定</h2>
+      <h2 id="settings-title">条件を選ぶ</h2>
 
       <fieldset>
         <legend>ゲームモード</legend>
@@ -238,7 +238,7 @@ export function SettingsScreen({ speechProvider, onStart, onBack }: Props) {
           onClick={start}
           disabled={candidates.length === 0 || (input === 'voice' && !consented)}
         >
-          この設定で進む
+          この条件で進む
         </button>
       </div>
     </section>

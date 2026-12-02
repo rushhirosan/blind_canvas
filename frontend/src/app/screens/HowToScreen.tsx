@@ -51,7 +51,7 @@ export function HowToScreen({ speechProvider, onContinue, onBack }: Props) {
       <ul>
         <li>
           すぐ遊ぶは Classic（正解は見える／作品は見えない）・Normal・60秒。Practice / Memory / Full Blind
-          や難易度・時間は「設定」から変更できます
+          や難易度・時間は「条件を選ぶ」から変更できます
         </li>
         <li>
           <strong>1回の発話で1つの指示だけ</strong>（「と」でつなぐ複数指示は受け付けません）
@@ -76,7 +76,7 @@ export function HowToScreen({ speechProvider, onContinue, onBack }: Props) {
       </dl>
 
       <p className="hint">
-        この説明はホームの「遊び方」からいつでも再表示できます。モード・難易度・時間は「設定」から変更できます。
+        この説明はホームの「遊び方」からいつでも再表示できます。モード・難易度・時間は「条件を選ぶ」から変更できます。
       </p>
 
       {voiceDefault && (

@@ -37,7 +37,7 @@ test('音声モードでClassic 1ゲームがマイク入力から完結する',
   await expect(page.getByRole('img', { name: 'あなたの作品' })).toBeVisible();
 });
 
-test('音声モードでマイクが拒否されるとエラー画面になり、設定へ戻れる', async ({ browser }) => {
+test('音声モードでマイクが拒否されるとエラー画面になり、条件選択へ戻れる', async ({ browser }) => {
   const context = await browser.newContext({ permissions: [] }); // マイク許可なし
   const page = await context.newPage();
   // 疑似UIの自動許可を使わずに拒否を再現するため、getUserMediaを拒否する
@@ -52,7 +52,7 @@ test('音声モードでマイクが拒否されるとエラー画面になり�
   await consent.check();
   await page.getByRole('button', { name: 'すぐ遊ぶ' }).click();
   await expect(page.getByRole('alert')).toContainText('マイクの使用が許可されませんでした');
-  await page.getByRole('button', { name: '設定に戻る' }).click();
-  await expect(page.getByRole('heading', { name: '設定' })).toBeVisible();
+  await page.getByRole('button', { name: '条件選択に戻る' }).click();
+  await expect(page.getByRole('heading', { name: '条件を選ぶ' })).toBeVisible();
   await context.close();
 });

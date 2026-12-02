@@ -15,7 +15,7 @@ function scoreTone(score: number): { label: string; className: string } {
   if (score >= 90) return { label: 'すばらしい！', className: 'score-badge score-badge-high' };
   if (score >= 70) return { label: 'おしい！', className: 'score-badge score-badge-mid' };
   if (score >= 40) return { label: 'もう一息', className: 'score-badge score-badge-low' };
-  return { label: 'また挑戦！', className: 'score-badge score-badge-try' };
+  return { label: '残念！', className: 'score-badge score-badge-try' };
 }
 
 type Props = { state: GameState; onRetry: () => void; onHome: () => void };
@@ -164,7 +164,7 @@ export function ResultScreen({ state, onRetry, onHome }: Props) {
       <div className="actions">
         <button type="button" className="btn-with-icon" onClick={onHome}>
           <HomeIcon />
-          {state.returnTo === 'idle' ? 'ホームに戻る' : '設定に戻る'}
+          {state.returnTo === 'idle' ? 'ホームに戻る' : '条件選択に戻る'}
         </button>
         <button type="button" className="btn-with-icon" onClick={shareResult} disabled={!canShare || sharing}>
           <ShareIcon />

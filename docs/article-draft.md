@@ -38,7 +38,7 @@
 - 公開デモ: https://voice-canvas-app.fly.dev/ （AmiVoice 有効・HTTPS。[ops/FLY_DEPLOY.md](ops/FLY_DEPLOY.md)）
 - リポジトリ: `（公開方針は所有者判断）`
 - すぐ遊ぶ: Classic（正解は見える／作品は見えない）・Normal・60秒
-- 追加モード: Practice / Memory / Full Blind（設定から。Memory系は観察フェーズあり）
+- 追加モード: Practice / Memory / Full Blind（「条件を選ぶ」から。Memory系は観察フェーズあり）
 - お題: 20ステージ（Easy6 / Normal6 / Hard5 / Expert3）
 
 （ここにデモ GIF / 30〜60秒動画 — DEMO_CHECKLIST 参照）
@@ -151,7 +151,7 @@ Backend (FastAPI)
 ### ローカル（APIキーなし・mock）
 
 1. README の「APIキーなし（mock）」で起動
-2. ホームで「すぐ遊ぶ」（初回は遊び方）または「設定」→ テキスト入力 → Easy / house-01
+2. ホームで「すぐ遊ぶ」（初回は遊び方）または「条件を選ぶ」→ テキスト入力 → Easy / house-01
 3. 発話例どおり入力 → 100点
 
 Docker（同一オリジン配信）:

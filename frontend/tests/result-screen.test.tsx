@@ -43,10 +43,10 @@ describe('S06 Result', () => {
     expect(html).toContain('結果画像を保存');
     expect(html).not.toContain('通信不完全');
     // スコア帯のフィードバック文言（アイコン付き）
-    expect(html).toMatch(/すばらしい！|おしい！|もう一息|また挑戦！/);
+    expect(html).toMatch(/すばらしい！|おしい！|もう一息|残念！/);
   });
 
-  it('設定起点の結果は「設定に戻る」と表示する', () => {
+  it('条件選択起点の結果は「条件選択に戻る」と表示する', () => {
     const html = renderToStaticMarkup(
       <ResultScreen
         state={{ ...state(false), returnTo: 'config' }}
@@ -54,7 +54,7 @@ describe('S06 Result', () => {
         onHome={() => {}}
       />,
     );
-    expect(html).toContain('設定に戻る');
+    expect(html).toContain('条件選択に戻る');
     expect(html).not.toContain('ホームに戻る');
   });
 

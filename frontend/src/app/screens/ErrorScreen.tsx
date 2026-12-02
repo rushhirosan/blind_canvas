@@ -17,7 +17,7 @@ export function ErrorScreen({ state, onRetry, onBack }: Props) {
       <p>不完全なゲームはスコアとして記録されません。</p>
       <div className="actions">
         <button type="button" onClick={onBack}>
-          設定に戻る
+          条件選択に戻る
         </button>
         <button type="button" className="primary" onClick={onRetry} disabled={!canRetry} autoFocus>
           再試行

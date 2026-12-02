@@ -5,7 +5,7 @@ import { HomeScreen } from '../src/app/screens/HomeScreen';
 import { defaultInputMode, resolveQuickStart } from '../src/app/screens/SettingsScreen';
 
 describe('REQ-UI-003 / AC-UI-003-01 チュートリアル', () => {
-  it('ホームに遊び方・設定・すぐ遊ぶがある', () => {
+  it('ホームに遊び方・条件を選ぶ・すぐ遊ぶがある', () => {
     const html = renderToStaticMarkup(
       <HomeScreen
         speechProvider="mock"
@@ -16,7 +16,7 @@ describe('REQ-UI-003 / AC-UI-003-01 チュートリアル', () => {
       />,
     );
     expect(html).toContain('遊び方');
-    expect(html).toContain('設定');
+    expect(html).toContain('条件を選ぶ');
     expect(html).toContain('すぐ遊ぶ');
     expect(html).toContain('初めての方は');
     expect(html).toContain('Classic・Normal・60秒');
@@ -63,7 +63,7 @@ describe('REQ-UI-003 / AC-UI-003-01 チュートリアル', () => {
     expect(html).toContain('すぐ遊ぶは Classic');
     expect(html).toContain('Normal・60秒');
     expect(html).toContain('Practice / Memory / Full Blind');
-    expect(html).toContain('設定');
+    expect(html).toContain('条件を選ぶ');
     expect(html).toContain('すぐ遊ぶ');
     expect(html).toContain('同意が必要');
   });

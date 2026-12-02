@@ -21,7 +21,7 @@ describe('S07 Error / REQ-GM-004 再試行', () => {
       <ErrorScreen state={state} onRetry={() => {}} onBack={() => {}} />,
     );
     expect(html).toContain('再試行');
-    expect(html).toContain('設定に戻る');
+    expect(html).toContain('条件選択に戻る');
     expect(html).toContain('通信が切断されました');
     expect(html).not.toMatch(/disabled/);
   });
