@@ -33,7 +33,7 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 ## 引き継ぎ地点
 詳細は **[HANDOFF.md](HANDOFF.md)**（コードの地図・仕様と実装の差異・技術課題・所有者判断事項・再開手順）。
 
-- **現在（2026-12-03）**: TASK-001〜012・014・015完了。Fly AmiVoice 公開済（rushhirosan-voice-canvas）。016/017/013はプレイテスト・デモ動画・Zenn/応募が残。未コミット多め。
+- **現在（2026-12-03）**: TASK-001〜012・014・015完了。Fly AmiVoice 公開済（voice-canvas-app）。016/017/013はプレイテスト・デモ動画・Zenn/応募が残。未コミット多め。
 - **次に着手（所有者）**: 公開URLで音声通し確認、プレイテスト、デモ収録・10発話、Zenn公開・応募。締切 2026-12-16。
 - **別エージェントへの引き継ぎ**: 最初にreview-specで実態を確認し、HANDOFFの手順で再開する。コードはブランチ `feature/classic-voice-mvp` にコミット済み（pushは未実施）。実API追加試験・デプロイ・公開・応募・pushは明示許可が必要。
 - 途中終了時はIN_PROGRESSと残りの作業を記録。未実行テストはNOT_RUN。
@@ -328,7 +328,8 @@ TASK-001〜009とTASK-014は実装・検証済み（2026-11-28時点。詳細は
 - 要件 / AC: AC-CT-003（試せるURL）、AC-SEC-003 の公開面（HTTPS）。
 - 変更: `fly.toml`、`docs/ops/FLY_DEPLOY.md`、README / `.env.example` / RELEASE / EVIDENCE / article-draft。
 - 実行: `fly apps create` → mock デプロイ → 所有者許可後に secrets で AmiVoice 有効化 → `curl /api/health` = `amivoice` / ホーム 200。`fly scale count 1`。キーは secrets のみ（チャット・Git 非掲載）。
-- URL: https://rushhirosan-voice-canvas.fly.dev/
+- **2026-12-03 改名**: `voice-canvas` は使用済みのため `voice-canvas-app` を新規作成し、同じイメージと AmiVoice secrets で再デプロイ。health=`amivoice` / ホーム 200。`fly scale count 1`。旧アプリはマシン 0。
+- URL: https://voice-canvas-app.fly.dev/
 - 残り: ブラウザでの音声1ゲーム通し確認、デモ動画、プレイテスト、Zenn/応募。
 
 ### UX — プレイ前導線の簡素化（2026-12-01）— DONE

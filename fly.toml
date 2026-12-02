@@ -2,9 +2,9 @@
 # デプロイ・課金・AmiVoice 実キー投入は所有者の明示許可後。手順: docs/ops/FLY_DEPLOY.md
 #
 # app 名は初回 `fly apps create` で確保した名前に合わせる。
-# voice-canvas は全体で使用済みのため rushhirosan-voice-canvas を確保済み（2026-12-03）。
+# voice-canvas は全体で使用済み（2026-12-03）。確保済み: voice-canvas-app。
 
-app = "rushhirosan-voice-canvas"
+app = "voice-canvas-app"
 primary_region = "nrt"
 
 [build]

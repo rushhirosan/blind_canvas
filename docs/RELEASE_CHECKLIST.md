@@ -43,7 +43,7 @@
 | Android Chrome | NOT_RUN | |
 | マイクインジケータ消灯 | NOT_RUN | |
 | Docker イメージビルド | NOT_RUN | 本機に docker 無しの報告あり |
-| 本番 HTTPS WebSocket | PARTIAL | AmiVoice 有効・health 確認済（https://rushhirosan-voice-canvas.fly.dev/）。マイク1ゲーム通しはブラウザで要確認 |
+| 本番 HTTPS WebSocket | PARTIAL | AmiVoice 有効・health 確認済（https://voice-canvas-app.fly.dev/）。マイク1ゲーム通しはブラウザで要確認 |
 
 ## 5. 公開判断
 
@@ -68,6 +68,6 @@
 
 - [ ] 公開ビルドにテキスト入力（mock）UIを残すか
 - [ ] リポジトリを公開するか
-- [x] デプロイ先: Fly.io `rushhirosan-voice-canvas`（AmiVoice 稼働中）
+- [x] デプロイ先: Fly.io `voice-canvas-app`（AmiVoice 稼働中）
 - [x] AmiVoice を本番 secrets で有効化（2026-12-03）
 - [ ] push してよいか

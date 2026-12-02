@@ -35,7 +35,7 @@
 2. マイクで「真ん中に赤い丸を描いて」のように指示する（作品キャンバスは見えない）
 3. 「完成」または時間切れで、自分の絵と正解・点数が並ぶ
 
-- 公開デモ: https://rushhirosan-voice-canvas.fly.dev/ （AmiVoice 有効・HTTPS。[ops/FLY_DEPLOY.md](ops/FLY_DEPLOY.md)）
+- 公開デモ: https://voice-canvas-app.fly.dev/ （AmiVoice 有効・HTTPS。[ops/FLY_DEPLOY.md](ops/FLY_DEPLOY.md)）
 - リポジトリ: `（公開方針は所有者判断）`
 - すぐ遊ぶ: Classic（正解は見える／作品は見えない）・Normal・60秒
 - 追加モード: Practice / Memory / Full Blind（設定から。Memory系は観察フェーズあり）
