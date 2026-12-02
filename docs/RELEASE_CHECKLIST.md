@@ -43,7 +43,7 @@
 | Android Chrome | NOT_RUN | |
 | マイクインジケータ消灯 | NOT_RUN | |
 | Docker イメージビルド | NOT_RUN | 本機に docker 無しの報告あり |
-| 本番 HTTPS WebSocket | NOT_RUN | |
+| 本番 HTTPS WebSocket | PARTIAL | AmiVoice 有効・health 確認済（https://rushhirosan-voice-canvas.fly.dev/）。マイク1ゲーム通しはブラウザで要確認 |
 
 ## 5. 公開判断
 
@@ -52,20 +52,22 @@
 理由:
 1. 第三者プレイテスト未実施（REQ-CT-002）
 2. デモ動画・人の声10種未記録（REQ-CT-003）
-3. 本番 HTTPS / 実機の一部 NOT_RUN
-4. 所有者の公開・応募承認が未取得
+3. 本番 AmiVoice のブラウザ通し・実機の一部 NOT_RUN
+4. Zenn 公開・コンテスト応募の所有者承認が未取得
 
 ### 公開承認後の手順（実行は許可後）
 
-1. 本番環境変数設定（キーは実行時のみ。イメージに焼かない）
-2. デプロイ → デモURLを EVIDENCE / 記事へ
-3. Zenn 記事公開
-4. コンテスト応募ボタン → 応募確認を EVIDENCE に記録
-5. KPI 観測開始（手動）
+1. [ops/FLY_DEPLOY.md](ops/FLY_DEPLOY.md) に従い secrets（キーは実行時のみ。イメージに焼かない）
+2. `fly deploy` → デモURLを EVIDENCE / 記事 / README へ
+3. HTTPS で health・ホーム・（音声時）1ゲーム WebSocket を確認
+4. Zenn 記事公開
+5. コンテスト応募ボタン → 応募確認を EVIDENCE に記録
+6. KPI 観測開始（手動）
 
 ### 所有者への確認事項（承認時）
 
 - [ ] 公開ビルドにテキスト入力（mock）UIを残すか
 - [ ] リポジトリを公開するか
-- [ ] デプロイ先（Fly.io 等）とドメイン
+- [x] デプロイ先: Fly.io `rushhirosan-voice-canvas`（AmiVoice 稼働中）
+- [x] AmiVoice を本番 secrets で有効化（2026-12-03）
 - [ ] push してよいか

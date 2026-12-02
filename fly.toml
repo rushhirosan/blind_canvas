@@ -1,0 +1,35 @@
+# Voice Canvas / blind-canvas — Fly.io
+# デプロイ・課金・AmiVoice 実キー投入は所有者の明示許可後。手順: docs/ops/FLY_DEPLOY.md
+#
+# app 名は初回 `fly apps create` で確保した名前に合わせる。
+# voice-canvas は全体で使用済みのため rushhirosan-voice-canvas を確保済み（2026-12-03）。
+
+app = "rushhirosan-voice-canvas"
+primary_region = "nrt"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  # SPEECH_PROVIDER / ALLOWED_ORIGINS / AMIVOICE_* は secrets で管理（FLY_DEPLOY.md）。
+  # 本番は amivoice。mock に戻すときは secrets を差し替える。
+  TRUST_PROXY = "1"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [[http_service.checks]]
+    interval = "15s"
+    timeout = "5s"
+    grace_period = "30s"
+    method = "GET"
+    path = "/api/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

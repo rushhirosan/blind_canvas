@@ -23,7 +23,7 @@ Don't draw. Just talk.
 | 実マイク（所有者・基本プレイ） | 確認済み（件数・認識率は未記録） |
 | iOS Safari / Android Chrome | **未確認（NOT_RUN）** |
 | Docker 同一オリジン起動 | 実装済み。イメージビルドの CI 外手動確認は任意 |
-| 本番 HTTPS + WebSocket（Fly.io 等） | **未確認（デプロイは許可後）** |
+| 本番 HTTPS + WebSocket（Fly.io） | **AmiVoice 有効** https://rushhirosan-voice-canvas.fly.dev/ （[docs/ops/FLY_DEPLOY.md](docs/ops/FLY_DEPLOY.md)）。ブラウザ通しは要確認 |
 
 ## 前提
 
@@ -94,6 +94,20 @@ docker run --rm -p 8000:8000 \
 ```
 
 AmiVoice を使う場合は実行時にキーを渡し、`ALLOWED_ORIGINS` を公開 Origin に合わせる。逆プロキシ背後では `TRUST_PROXY=1`（信頼できる入口でのみ）。
+
+### D. Fly.io（HTTPS 公開）
+
+単一コンテナを Fly に載せる。詳細は [docs/ops/FLY_DEPLOY.md](docs/ops/FLY_DEPLOY.md)。
+
+```bash
+# アプリ確保済み: rushhirosan-voice-canvas（2026-12-03）
+fly secrets set SPEECH_PROVIDER=mock TRUST_PROXY=1 \
+  ALLOWED_ORIGINS=https://rushhirosan-voice-canvas.fly.dev
+fly deploy
+# → https://rushhirosan-voice-canvas.fly.dev
+```
+
+音声にする場合は許可後に `SPEECH_PROVIDER=amivoice` と `AMIVOICE_API_KEY` を secrets へ（キーを Git / チャットに貼らない）。
 
 ### 実際に音声でプレイする
 

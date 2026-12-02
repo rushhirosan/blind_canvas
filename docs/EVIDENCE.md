@@ -43,11 +43,12 @@
 
 ## 公開・応募
 
-- デモURL: 未公開（収録手順: [DEMO_CHECKLIST.md](DEMO_CHECKLIST.md)）
-- 記事URL: 未公開（草稿: [article-draft.md](article-draft.md)）
-- 公開ゲート: [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) → 現状 BLOCKED（プレイテスト・デモ・実機の一部）
+- デモURL: https://rushhirosan-voice-canvas.fly.dev/ （2026-12-03。AmiVoice 有効。health=`amivoice` / ホーム 200。マイク通しプレイの体系記録は未）
+- 記事URL: 未公開（草稿: [article-draft.md](article-draft.md)。構成改訂 2026-12-03）
+- Fly 手順: [ops/FLY_DEPLOY.md](ops/FLY_DEPLOY.md)
+- 公開ゲート: [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) → 現状 BLOCKED（プレイテスト・デモ動画・実機の一部・Zenn/応募承認）
 - 応募日時・テーマ・確認証拠: 未応募
-- 所有者承認: 未取得
+- 所有者承認: Fly AmiVoice 有効化は許可済み（2026-12-03）。Zenn 公開は未
 
 ## KPI観測ログ
 
