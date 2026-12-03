@@ -10,6 +10,6 @@
 - 仕様の矛盾や重大な不明点は変更案を示して承認を得る。機能実装に不要な調査で止まらない。
 - 依存ライブラリの追加理由を記録。ファイル削除、公開デプロイ、課金操作、git pushは明示許可を得る。
 - 共通技術規約は `docs/ARCHITECTURE.md`、安全要件は `docs/specs/SECURITY.md` を参照。Cursor専用ルールに共通規約を重複させない。
-- Skills: `.claude/skills/` の implement-feature, review-spec, fix-bug, amivoice-integration, create-stage, release-check を作業に応じて参照。
+- Skills: `.claude/skills/` の implement-feature, review-spec, fix-bug, amivoice-integration, create-stage, release-check, polish-zenn-article を作業に応じて参照。
 - Definition of Done: 対象要件・ACを満たす、関連テストと型チェックを実行、回帰なし、差分と残課題を記録。未検証はDONEにしない。
 - 初回はCursor単独でもClaudeでもTASK-001から順に006まで。以後はTASKSの優先度・依存に従う。公開・応募・計測の承認を得て、EVIDENCEへ実測値を記録する。途中で終了する場合はTASKSに再開地点を残す。
